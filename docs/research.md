@@ -4,6 +4,20 @@
 
 <div class="publication-card">
     <div class="publication-content">
+        <h3 class="publication-title"><a href="assets/cmu-riss-2026-paper.pdf" class="publication-link">Geometric-Semantic Encoding for Off-Road Autonomy</a></h3>
+        <div class="publication-description">Evaluated how Utonia LiDAR features affect terrain mapping and traversability estimates for off-road robots.</div>
+        <div class="publication-venue">Carnegie Mellon University &bull; AirLab &bull; Robotics Institute Summer Scholars</div>
+        <div class="publication-authors">Hongyi Hu, Matthew Sivaprakasam, Wenshan Wang, Sebastian Scherer</div>
+        <div class="publication-year">2026</div>
+        <div class="publication-tags">
+            <a href="assets/cmu-riss-2026-paper.pdf" class="publication-link">Paper (PDF)</a> &middot;
+            <a href="assets/cmu-riss-2026-poster.pdf" class="publication-link">Poster (PDF)</a>
+        </div>
+    </div>
+</div>
+
+<div class="publication-card">
+    <div class="publication-content">
         <h3 class="publication-title">
             <a href="projects/thermal-navigation.html" class="publication-link">
                 Thermal Autonomous Navigation for Aerial Robots
