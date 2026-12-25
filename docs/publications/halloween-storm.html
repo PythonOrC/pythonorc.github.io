@@ -1,81 +1,13 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
-
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Magnetometer coverage during geomagnetic storms - Hongyi Hu</title>
-    <meta name="description" content="Hongyi Hu and Zhonghua Xu study how station spacing and magnetic latitude affect reconstructions of the October 2003 and May 2024 geomagnetic storms.">
-    <link rel="icon" type="image/x-icon" href="../assets/favicon.ico">
-    <link rel="stylesheet" href="../styles.css">
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap"
-        rel="stylesheet">
-    <script>(function () { try { var s = localStorage.getItem('theme'); var t = s === 'dark' || s === 'light' ? s : 'light'; document.documentElement.setAttribute('data-theme', t) } catch (e) { document.documentElement.setAttribute('data-theme', 'light') } })();</script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Magnetometer coverage during geomagnetic storms | Hongyi Hu</title>
+    <link rel="canonical" href="https://www.ethanhu.xyz/projects/space-weather.html">
+    <meta http-equiv="refresh" content="0; url=../projects/space-weather.html#coverage">
 </head>
-
-<body class="bg-global-bg text-global-text antialiased subpage-body">
-    <header class="subpage-header">
-        <div class="subpage-header-inner mx-auto max-w-3xl px-4 sm:px-8"><a href="../index.html#publications"
-                class="back-link">&larr; Back to publications</a><button id="theme-toggle"
-                class="flex h-7 w-7 items-center justify-center rounded-md p-1" aria-label="Switch theme"><svg
-                    class="sun-icon h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd"
-                        d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"
-                        clip-rule="evenodd"></path>
-                </svg><svg class="moon-icon h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
-                </svg></button></div>
-    </header>
-
-    <main class="mx-auto max-w-3xl px-4 sm:px-8 prose">
-        <h1 class="subpage-title">Magnetometer coverage during geomagnetic storms</h1>
-        <div class="subpage-meta">
-            <span class="publication-venue">Space Weather &middot; Manuscript under revision</span>
-            <span class="subpage-year">September 2024 &ndash; present</span>
-        </div>
-        <div class="subpage-authors">Hongyi Hu and Zhonghua Xu</div>
-        <div class="subpage-tags">
-            <span class="tag tag-workshop">Ongoing research</span>
-            <span class="tag tag-interpretability">Space Weather</span>
-        </div>
-
-        <section class="subpage-section">
-            <h2>How much can nearby stations tell us?</h2>
-            <p>Magnetometers measure the magnetic field at individual sites. To map a storm, we need to estimate
-                what happened between them. We study how the accuracy of those estimates varies with station
-                spacing and magnetic latitude during the October 2003 and May 2024 storms.</p>
-            <p>We set aside every instrument at one geographic location, then use the remaining stations
-                to estimate the field there. This prevents a second instrument at the same site from giving
-                away the answer. We compare the estimates with the recorded field over the first day of each
-                storm and repeat the test over the first half day.</p>
-            <p>For the May storm, we also test what the MagStar network adds by comparing reconstructions with
-                and without its observations at the same locations and times.</p>
-        </section>
-
-        <section class="subpage-section">
-            <h2>The earlier Halloween storm case study</h2>
-            <p>These figures illustrate the original single-storm analysis. I presented that work at the
-                <a href="gem-2024.html">2024 GEM Summer Workshop</a> using our
-                <a href="global-gmds.html">Global-GMDs mapping software</a>.</p>
-            <div class="subpage-links">
-                <a href="../projects/space-weather.html#storm-replay" class="subpage-link-btn">Replay the GEM case study</a>
-                <a href="../projects/space-weather.html#stations" class="subpage-link-btn">Compare stations</a>
-            </div>
-            <figure class="subpage-figure">
-                <img src="../assets/halloween-errormap.jpg" alt="World map with stations grouped into five relative error ranges, from 0&ndash;5% to over 45%." loading="lazy">
-                <figcaption>Relative error at each withheld station at 06:49 UTC on October 29, 2003.</figcaption>
-            </figure>
-            <figure class="subpage-figure">
-                <img src="../assets/halloween-station-error.png" alt="Four time series for station NGK showing its measured and reconstructed magnetic field and the two error measures." loading="lazy">
-                <figcaption>At station NGK, the upper plots show the observed and estimated horizontal magnetic disturbance.
-                    The lower plots show the absolute error in nanotesla and the relative error as a percentage.</figcaption>
-            </figure>
-        </section>
-    </main>
-    <div class="mx-auto max-w-3xl px-4 sm:px-8 py-8 text-center text-sm opacity-75">
-        <p>&copy; Hongyi (Ethan) Hu</p>
-    </div>
-    <script src="../subpage.js"></script>
+<body>
+    <p><a href="../projects/space-weather.html#coverage">Read the coverage study in Mapping geomagnetic storms.</a></p>
 </body>
-
 </html>

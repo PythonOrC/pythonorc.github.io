@@ -240,14 +240,15 @@ button { font: inherit; cursor: pointer; }
 }
 .positions h3 { font-size: 1.08rem; }
 .positions h3 span { font-size: 0.97rem; color: var(--color-muted); font-weight: 450; margin-left: 0.45rem; }
-#dynamical-intelligence > div { min-width: 0; }
-.di-demos {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-    gap: 1rem;
-    margin-block: 1rem 0.5rem;
+.home :is(.degree, .positions) h3 a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in srgb, currentColor 42%, transparent);
 }
-.scanner-render, .di-demos video {
+.home :is(.degree, .positions) h3 a:hover { text-decoration-color: currentColor; }
+.intro-copy a { font-weight: 550; }
+.scanner-render {
     width: 100%;
     aspect-ratio: 4 / 3;
     border: 1px solid var(--color-border);
@@ -262,12 +263,6 @@ button { font: inherit; cursor: pointer; }
     height: 100%;
     fill: #373843;
     font: 600 68px system-ui, sans-serif;
-}
-.di-demos figcaption {
-    color: var(--color-muted);
-    font-size: 0.85rem;
-    line-height: 1.45;
-    margin-top: 0.5rem;
 }
 .home footer, .subpage-body > div.max-w-3xl {
     color: var(--color-muted);

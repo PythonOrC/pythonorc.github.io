@@ -226,29 +226,55 @@ const planningReady = (() => {
     switcher('voxel-choice', compute);
     compute(2);
     function resolution(data) {
-        let scene = 'eight', quantity = 'cost', difference = false;
         const figure = get('resolution');
         const slider = get('reveal');
+        const width = get('map-width');
+        const maps = figure.querySelectorAll('.map-picker');
+        let scene = 'eight', quantity = 'cost', difference = false;
+        let focus = data.scenes[scene].zoomCenterUV;
+
         function reveal() {
-            const v = slider.value;
-            figure.style.setProperty('--split', v + '%');
-            slider.setAttribute('aria-valuetext', v + '% fine grid shown');
+            figure.style.setProperty('--split', slider.value + '%');
+            slider.setAttribute('aria-valuetext', slider.value + '% fine grid shown');
+        }
+        function setSource(id, name) {
+            const image = get(id);
+            const src = base + scene + '-' + name + '.png' + (name.startsWith('cost-') ? '?v=2' : '');
+            if (image.getAttribute('src') !== src) image.src = src;
+        }
+
+        // All overview images share a square extent. Keep one normalized viewport
+        // for the selection boxes and every detail layer, including differences.
+        function updateRegion() {
+            const size = Number(width.value);
+            const span = size / data.mapWidthM;
+            const [left, top] = focus.map(v => Math.max(0, Math.min(1 - span, v - span / 2)));
+            const inset = quantity === 'cost' && size === data.zoomWidthM &&
+                focus === data.scenes[scene].zoomCenterUV;
+            const source = inset ? 'zoom' : quantity;
+            setSource('fine', source + '-fine');
+            setSource('coarse', source + (difference ? '-difference' : '-coarse'));
+            figure.style.setProperty('--area-left', left * 100 + '%');
+            figure.style.setProperty('--area-top', top * 100 + '%');
+            figure.style.setProperty('--area-width', span * 100 + '%');
+            figure.style.setProperty('--crop', inset || span === 1 ? 'none' :
+                `scale(${1 / span}) translate(${-100 * left}%, ${-100 * top}%)`);
+            const x = Math.round((left + span / 2) * data.mapWidthM);
+            const y = Math.round((top + span / 2) * data.mapWidthM);
+            get('map-position').textContent = `${size} m square centered ${x} m from the left, ${y} m from the top.`;
+            const label = inset ? 'Trail detail' : span === 1 ? 'Full map' : 'Selected area';
+            get('map-detail').textContent = difference ? 'Fine − coarse' : label;
         }
         function update() {
             const record = data.scenes[scene];
-            const grid = quantity === 'cost' ? 'zoom' : 'speed';
             const scale = data.scales[quantity + (difference ? '-difference' : '')];
             const unit = quantity === 'cost' ? '' : ' m/s';
-            const path = base + scene + '-';
-            get('road-image').src = path+'camera.png';
+            setSource('road-image', 'camera');
             get('road-image').alt = scene === 'eight' ? 'Wheel tracks across snow' : 'Rocky bend in a wooded trail';
             get('resolution-frame').textContent = 'Frame ' + record.frame;
             get('overview-scale').textContent = quantity === 'cost' ? 'Cost' : 'Mean speed';
-            get('full-map').src = path+quantity+'-fine.png';
-            get('difference').src = path+quantity+'-difference.png';
-            get('map-detail').textContent = (grid==='zoom'?'12 m detail':'100 m map')+(difference?' · Fine minus coarse':'');
-            get('fine').src = path+grid+'-fine.png';
-            get('coarse').src = path+grid+(difference ? '-difference.png' : '-coarse.png');
+            setSource('full-map', quantity + '-fine');
+            setSource('difference', quantity + '-difference');
             get('coarse').alt = difference ? 'Fine minus coarse prediction' : 'Coarse prediction, 40 cm per cell';
             figure.classList.toggle('delta', difference);
             slider.disabled = difference;
@@ -258,9 +284,59 @@ const planningReady = (() => {
             get('detail-score').textContent = 'Path error on this frame · Fine ' + record.fine.mhd.toFixed(3) + ' m · Coarse ' + record.coarse.mhd.toFixed(3) + ' m';
             get('show-diff').setAttribute('aria-pressed',difference);
             get('show-diff').textContent = difference ? 'Compare grids' : 'Show difference';
+            updateRegion();
+        }
+
+        function move(x, y) {
+            if (+width.value === data.mapWidthM) width.value = data.zoomWidthM;
+            const margin = Number(width.value) / data.mapWidthM / 2;
+            focus = [x, y].map(v => Math.max(margin, Math.min(1 - margin, v)));
+            updateRegion();
+        }
+        function reset() {
+            focus = data.scenes[scene].zoomCenterUV;
+            width.value = data.zoomWidthM;
+            updateRegion();
+        }
+        for (const map of maps) {
+            function point(event) {
+                const box = map.getBoundingClientRect();
+                move((event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height);
+            }
+            map.addEventListener('pointerdown', event => {
+                if (!event.isPrimary || event.button !== 0) return;
+                map.setPointerCapture(event.pointerId);
+                point(event);
+            });
+            map.addEventListener('pointermove', event => {
+                if (event.isPrimary && map.hasPointerCapture(event.pointerId)) point(event);
+            });
+            map.addEventListener('keydown', event => {
+                const offsets = { ArrowLeft: [-1,0], ArrowRight: [1,0], ArrowUp: [0,-1], ArrowDown: [0,1] };
+                if (event.key === 'Home') {
+                    event.preventDefault();
+                    reset();
+                } else if (offsets[event.key]) {
+                    event.preventDefault();
+                    const step = (event.shiftKey ? 5 : 1) / data.mapWidthM;
+                    const [dx, dy] = offsets[event.key];
+                    // Enlarging a crop near an edge can shift its visible center.
+                    const margin = Number(width.value) / data.mapWidthM / 2;
+                    const [x, y] = focus.map(v => Math.max(margin, Math.min(1 - margin, v)));
+                    move(x + step * dx, y + step * dy);
+                }
+            });
+            // Keyboard activation of a map jumps back to the selected trail.
+            map.addEventListener('click', event => { if (!event.detail) reset(); });
         }
         slider.addEventListener('input', reveal);
-        switcher('terrain', i => { scene = i ? 'lap' : 'eight'; update(); });
+        width.addEventListener('change', updateRegion);
+        get('reset-area').addEventListener('click', reset);
+        switcher('terrain', i => {
+            scene = i ? 'lap' : 'eight';
+            focus = data.scenes[scene].zoomCenterUV;
+            update();
+        });
         switcher('quantity', i => { quantity = i ? 'speed' : 'cost'; update(); });
         get('show-diff').onclick = () => { difference = !difference; update(); };
         reveal();

@@ -2,8 +2,9 @@
     <img class="portrait" src="assets/profile.png" width="160" height="160" alt="Hongyi (Ethan) Hu" fetchpriority="high">
     <div class="intro-copy">
         <h1>Hi, I’m Ethan<span>.</span></h1>
-        <p>I study electrical engineering and robotics at <strong>Caltech</strong> and plan to pursue a PhD in robotics. My research asks how robots find a path when glare or darkness obscures the ground.</p>
-        <p>At <strong>Carnegie Mellon’s AirLab</strong>, I study how cameras and LiDAR help robots plan a path off road. At <strong>Caltech’s Autonomous Robotics and Control Lab</strong>, I develop models that predict a short driving path from a thermal image and a goal.</p>
+        <p>I study electrical engineering and robotics at <a href="https://www.caltech.edu/">Caltech</a> and plan to pursue a PhD in robotics. My research asks how robots can find a path when glare or darkness obscures the ground.</p>
+        <p>At <a href="https://theairlab.org/">Carnegie Mellon’s AirLab</a>, I work with <a href="https://theairlab.org/team/sebastian/">Prof. Sebastian Scherer</a> and <a href="https://theairlab.org/team/wenshan/">Dr. Wenshan Wang</a> on combining camera and LiDAR data for off-road navigation.</p>
+        <p>At <a href="https://aerospacerobotics.caltech.edu/">Caltech’s Autonomous Robotics and Control Lab</a>, I work with <a href="https://aerospacerobotics.caltech.edu/prof-soonjo-chung">Prof. Soon-Jo Chung</a> and <a href="https://aerospace.caltech.edu/people/nikhil-ranganathan">Dr. Nikhil Ranganathan</a> on planning short driving paths from thermal images.</p>
     </div>
     <div class="socials">
         <a href="mailto:hhu2@caltech.edu"><svg aria-hidden="true" class="bi bi-envelope" fill="currentColor" height="17" viewbox="0 0 16 16" width="17" xmlns="http://www.w3.org/2000/svg"> <path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z" stroke="currentColor" stroke-width="0.5"></path></svg><span>Email</span></a>

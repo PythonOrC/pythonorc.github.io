@@ -2,12 +2,12 @@
     <article class="project-card">
         <a href="projects/robotcar-lidar.html">
             <picture>
-                <source media="(prefers-reduced-motion: reduce)" srcset="assets/car-segment.png">
-                <img src="assets/robotcar-preview.gif" loading="lazy" width="320" height="180" alt="LiDAR points projected onto a street scene">
+                <source media="(prefers-reduced-motion: reduce)" srcset="assets/robotcar-drive.jpg">
+                <img src="assets/robotcar-drive.webp" loading="lazy" width="368" height="208" alt="LiDAR points outlining traffic at an Oxford junction">
             </picture>
             <h3>Vehicle-aware LiDAR sampling <span>2026</span></h3>
         </a>
-        <p>I used camera images to locate vehicles in the Oxford RobotCar dataset, then kept the LiDAR points on those vehicles while thinning the background.</p>
+        <p>I used camera images to preserve LiDAR detail on vehicles while keeping one in 75 background points. <a href="projects/robotcar-lidar.html#drive">Watch the drive (1:03)</a></p>
     </article>
     <article class="project-card">
         <a href="projects/face-recognition.html">

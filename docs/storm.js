@@ -1,139 +1,122 @@
-// The source images and chart shapes are from Hu & Xu's public GEM 2024 slides.
 (() => {
     const panel = document.querySelector('.storm-panel');
-    const view = panel.querySelector('.storm-view');
-    const field = view.querySelector('.storm-field img');
-    const error = view.querySelector('.storm-error img');
-    const split = view.querySelector('.storm-split');
+    const video = panel.querySelector('video');
     const clock = panel.querySelector('time');
-    const note = panel.querySelector('.storm-note');
     const moments = [...panel.querySelectorAll('.storm-moments button')];
     const regions = [...panel.querySelectorAll('.storm-regions button')];
     const play = panel.querySelector('.storm-play');
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const scenes = [
-        ['Most of the map is quiet. When the measured change is close to zero, even a small difference can produce a large relative error.',
-            'Mostly green field with small patches of blue in the north.', 'Many white station markers during the quiet interval.'],
-        ['Within five minutes, the first deep blue patches appear over Alaska, Canada and the North Atlantic. A second band forms near Antarctica.',
-            'Strong changes appear in both polar regions.', 'Low error markers appear at some northern stations.'],
-        ['In Alaska, a disturbance less than 100 miles across puts neighboring stations on opposite sides of a sharp change in the field.',
-            'Adjacent positive and negative disturbances over Alaska.', 'A cluster of white station markers in Alaska.'],
-        [note.textContent, field.alt, error.alt],
-        ['The dark band over North America has receded. The field across much of the map is closer to the green seen at the start of this interval.',
-            'The strong negative patches have receded across North America.', 'Station errors vary as the local disturbance weakens.']
-    ];
-    // Source plot origins as fractions of longitude and latitude span.
-    const crops = [[1, 0, 0], [2.8, 0.355, 0.02], [3.3, 0, 0]];
-    const images = new Map();
-    let current = 3;
-    let playing = false;
-    let paused = false;
-    let timer;
-    let generation = 0;
-    let selected = 0;
+    const timeline = panel.querySelector('input');
+    const ticks = panel.querySelector('.storm-ticks');
+    const rate = 4; // Each one-minute map occupies six frames of the 24 fps movie.
+    let preview = true;
+    let frame;
+    let minute = -1;
+    const stamp = offset => new Date(Date.UTC(2003, 9, 29, 6, 11 + offset)).toISOString().slice(11, 16);
 
     function select(buttons, index) {
         buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(index === i)));
     }
 
-    function reveal(percent) {
-        const pos = Math.round(percent);
-        split.value = pos;
-        split.setAttribute('aria-valuetext', pos + '% field map, ' + (100 - pos) + '% error map');
-        view.style.setProperty('--divider', pos + '%');
+    const choices = document.querySelector('.coverage-choices');
+    const views = Array.from(choices.querySelectorAll('button'));
+    const maps = document.querySelectorAll('.coverage-maps img');
+    const captions = document.querySelectorAll('.coverage-figure figcaption span');
+    views.forEach((button, index) => button.addEventListener('click', () => {
+        select(views, index);
+        maps.forEach((map, i) => {
+            map.hidden = i !== index;
+            captions[i].hidden = i !== index;
+        });
+    }));
+    choices.hidden = false;
+
+    function display(offset) {
+        if (minute === offset) return;
+        minute = offset;
+        timeline.value = minute;
+        clock.textContent = stamp(minute) + ' UTC';
+        clock.dateTime = '2003-10-29T' + stamp(minute) + 'Z';
+        timeline.setAttribute('aria-valuetext', clock.textContent);
+        ticks.style.setProperty('--progress', 100 * minute / timeline.max + '%');
+        select(moments, moments.findIndex(b => Number(b.dataset.minute) === minute));
     }
 
-    function load(index) {
-        if (!images.has(index)) {
-            const stamp = moments[index].textContent.replace(':', '');
-            const pair = ['field', 'error'].map(kind => {
-                const img = new Image();
-                img.src = '../assets/storm/' + kind + '-' + stamp + '.jpg';
-                return img.decode().then(() => img);
+    function moveTo(offset) {
+        preview = false;
+        video.pause();
+        // Seek just past the frame boundary to avoid a rounding error landing on the previous minute.
+        video.currentTime = offset / rate + 0.01;
+        display(offset);
+    }
+
+    function renderClock() {
+        if (!preview && !video.seeking) {
+            display(Math.min(Number(timeline.max), Math.floor(video.currentTime * rate)));
+        }
+        if (!video.paused) frame = requestAnimationFrame(renderClock);
+    }
+
+    function buttonState() {
+        const playing = !video.paused;
+        play.textContent = playing ? 'Pause' : video.ended ? 'Replay' : 'Play';
+        play.setAttribute('aria-label', playing ? 'Pause the map' :
+            preview || video.ended ? 'Play the full storm replay' : 'Play from ' + clock.textContent);
+    }
+
+    if (video.canPlayType('video/mp4')) {
+        panel.classList.add('enhanced');
+        video.controls = false;
+        display(timeline.valueAsNumber);
+        moments.forEach(button => {
+            const offset = Number(button.dataset.minute);
+            const tick = document.createElement('i');
+            tick.style.left = 100 * offset / timeline.max + '%';
+            ticks.append(tick);
+            button.addEventListener('click', () => {
+                moveTo(offset);
+                highlight(offsets.indexOf(offset));
             });
-            images.set(index, Promise.all(pair));
+        });
+        timeline.addEventListener('input', () => moveTo(timeline.valueAsNumber));
+        play.addEventListener('click', () => {
+            if (!video.paused) return video.pause();
+            if (preview || video.ended) moveTo(0);
+            video.play().catch(error => {
+                if (error.name !== 'AbortError') nativeControls();
+            });
+        });
+        video.addEventListener('play', () => {
+            preview = false;
+            cancelAnimationFrame(frame);
+            renderClock();
+            buttonState();
+        });
+        video.addEventListener('pause', () => {
+            cancelAnimationFrame(frame);
+            renderClock();
+            buttonState();
+        });
+        video.addEventListener('seeked', buttonState);
+        video.addEventListener('ended', buttonState);
+        function nativeControls() {
+            panel.classList.remove('enhanced');
+            video.controls = true;
         }
-        return images.get(index);
-    }
-
-    async function show(index) {
-        const request = ++generation;
-        try {
-            const pair = await load(index);
-            if (request !== generation) return false;
-            const time = moments[index].textContent;
-            current = index;
-            select(moments, index);
-            field.src = pair[0].src;
-            error.src = pair[1].src;
-            [note.textContent, field.alt, error.alt] = scenes[index];
-            clock.textContent = time + ' UTC';
-            clock.dateTime = '2003-10-29T' + time + 'Z';
-            return true;
-        } catch {
-            images.delete(index);
-            if (request === generation) {
-                stop();
-                note.textContent = 'This map pair could not load. Try the time again or open the original GEM slides below.';
-            }
-            return false;
+        video.addEventListener('error', nativeControls);
+        // Origins in the map's longitude/latitude rectangle. The standalone film's
+        // title and key are cropped only when the matching HTML controls are visible.
+        const crops = [[1, 0, 0], [3.1, 0.37, 0.043], [3.5, 0.005, 0.018]];
+        regions.forEach((button, i) => button.addEventListener('click', () => {
+            const [zoom, x, y] = crops[i];
+            select(regions, i);
+            video.style.transform = 'scale(' + zoom + ') translate(' + (-100 * x) + '%, ' + (-80 * y) + '%)';
+        }));
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver(entries => {
+                if (!entries[0].isIntersecting) video.pause();
+            }).observe(panel);
         }
     }
-
-    function stop(resumable = false) {
-        generation++;
-        cancelAnimationFrame(timer);
-        paused = resumable;
-        playing = false;
-        play.removeAttribute('data-playing');
-        play.textContent = paused ? 'Resume' : 'Play';
-    }
-
-    // Only the divider moves between snapshots. The map never invents an intermediate observation.
-    async function step(index, resume) {
-        if (!await show(index) || !playing) return;
-        const start = performance.now();
-        const errorStop = selected === 2 ? 14 : selected === 1 ? 30 : 40;
-        const from = resume ? Number(split.value) : (index % 2 ? errorStop : 92);
-        const to = index % 2 ? 92 : errorStop;
-        function animate(now) {
-            const t = (now - start) / 4500;
-            if (!reduced.matches) {
-                const progress = Math.min(1, Math.max(0, (t - 0.2) / 0.48));
-                reveal(from + (to - from) * (1 - Math.cos(Math.PI * progress)) / 2);
-            }
-            if (t < 1) timer = requestAnimationFrame(animate);
-            else if (index + 1 < scenes.length) step(index + 1, false);
-            else stop();
-        }
-        timer = requestAnimationFrame(animate);
-    }
-
-    play.addEventListener('click', () => {
-        if (playing) return stop(true);
-        playing = true;
-        play.toggleAttribute('data-playing', true);
-        play.textContent = 'Pause';
-        step(paused ? current : 0, paused);
-    });
-    moments.forEach((button, index) => button.addEventListener('click', () => {
-        stop();
-        show(index);
-    }));
-    regions.forEach((button, index) => button.addEventListener('click', () => {
-        selected = index;
-        select(regions, index);
-        const [zoom, x, y] = crops[index];
-        view.style.setProperty('--zoom', zoom);
-        view.style.setProperty('--ox', x);
-        view.style.setProperty('--oy', y);
-        if (!playing) reveal(index === 2 ? 22 : index === 1 ? 34 : 43);
-    }));
-    split.addEventListener('input', () => {
-        if (playing) stop(true);
-        reveal(Number(split.value));
-    });
-    reveal(Number(split.value));
 
     // These polylines trace the figures on slides 9-14, with each panel calibrated to its own
     // tick marks. They are for visual comparison only. No exact sample values are reported.
@@ -159,7 +142,7 @@
     const svg = chart.querySelector('svg');
     const controls = [...chart.querySelectorAll('.trace-sites button')];
     const output = chart.querySelector('output');
-    const labels = offsets.map(m => new Date(Date.UTC(2003, 9, 29, 6, 11 + m)).toISOString().slice(11, 16));
+    const labels = offsets.map(stamp);
     let site = 0;
     let position = 5;
     let highlight;
@@ -234,20 +217,13 @@
         if (svg.hasPointerCapture(event.pointerId)) scrub(event);
     });
 
+    svg.setAttribute('tabindex', '0');
+    svg.addEventListener('keydown', event => {
+        const next = { ArrowLeft: position - 1, ArrowRight: position + 1, Home: 0, End: offsets.length - 1 }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        highlight(Math.max(0, Math.min(offsets.length - 1, next)));
+    });
     pick(0);
     new ResizeObserver(draw).observe(svg);
-
-    const dialog = document.querySelector('.storm-film');
-    const movie = dialog.querySelector('video');
-    document.querySelector('.storm-watch').addEventListener('click', event => {
-        if (!dialog.showModal || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        if (playing) stop(true);
-        dialog.showModal();
-        movie.play().catch(() => { /* The native controls also allow manual playback. */ });
-    });
-    dialog.addEventListener('close', () => movie.pause());
-    document.addEventListener('visibilitychange', () => {
-        if (document.hidden && playing) stop(true);
-    });
 })();

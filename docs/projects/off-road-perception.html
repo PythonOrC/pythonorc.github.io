@@ -7,7 +7,7 @@
     <meta name="description" content="Compare offline robot paths, replay camera and LiDAR predictions in sun glare, and inspect what changes between two map resolutions.">
     <link rel="icon" type="image/x-icon" href="../assets/favicon.ico">
     <link rel="stylesheet" href="../styles.css">
-    <link rel="stylesheet" href="../airlab.css">
+    <link rel="stylesheet" href="../airlab.css?v=2">
     <link rel="stylesheet" href="../neighbors.css">
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script>(function(){try{var s=localStorage.getItem('theme');document.documentElement.dataset.theme=s==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}})();</script>
@@ -28,7 +28,7 @@
 
     <main class="mx-auto max-w-3xl px-4 sm:px-8 prose">
         <div class="subpage-meta">
-            <span>Carnegie Mellon · AirLab · RISS</span>
+            <span>Carnegie Mellon · <a href="https://theairlab.org/">AirLab</a> · <a href="https://riss.ri.cmu.edu/">RISS</a></span>
             <span>June 2026 – present</span>
         </div>
         <h1 class="subpage-title">Multimodal Perception and Planning for Off-Road Autonomy</h1>
@@ -389,29 +389,49 @@
                             <img id="road-image" width="752" height="399" alt="" loading="lazy">
                         </div>
                         <div><div class="view-label">100 m overview <span id="overview-scale"></span></div>
-                            <div class="overview-pair"><img id="full-map" width="399" height="399" alt="Full prediction with dashed recorded path and outlined detail area" loading="lazy">
-                            <img id="difference" width="399" height="399" alt="Fine minus coarse output, blue for lower and red for higher" loading="lazy"></div>
-                            <div class="overview-pair map-sub"><span id="overview-title">Fine grid</span><span>Difference</span></div>
+                            <div class="overview-pair">
+                                <button type="button" class="map-picker" aria-label="Select a region on the fine map" aria-describedby="map-instructions map-position">
+                                    <img id="full-map" width="399" height="399" alt="" draggable="false" loading="lazy">
+                                </button>
+                                <button type="button" class="map-picker" aria-label="Select a region on the difference map" aria-describedby="map-instructions map-position">
+                                    <img id="difference" width="399" height="399" alt="" draggable="false" loading="lazy">
+                                </button>
+                            </div>
+                            <div class="overview-pair map-sub"><span>Fine grid</span><span>Difference</span></div>
+                            <p id="map-instructions">Select a spot on either map or move the box with the arrow keys.</p>
+                            <output id="map-position" class="map-position"></output>
                         </div>
                     </div>
                     <div class="inspection">
                         <div class="view-label"><span id="map-detail">12 m detail</span><span class="map-legend"><span id="map-min"></span><i></i><span id="map-max"></span></span></div>
                         <div class="wipe">
                             <img id="coarse" width="399" height="399" alt="Coarse prediction, 40 cm per cell" loading="lazy">
-                            <img id="fine" width="399" height="399" alt="Fine prediction, 20 cm per cell" loading="lazy">
+                            <div class="fine-layer"><img id="fine" width="399" height="399" alt="Fine prediction, 20 cm per cell" loading="lazy"></div>
                             <span id="divider" aria-hidden="true"></span>
                             <input type="range" id="reveal" aria-label="Reveal fine grid from the left" min="0" max="100" value="50">
                         </div>
                         <div class="split-legend"><span>0.2 m · fine</span><span>0.4 m · coarse</span></div>
+                        <div class="map-tools">
+                            <label>View width
+                                <select id="map-width">
+                                    <option value="12">12 m</option>
+                                    <option value="25">25 m</option>
+                                    <option value="50">50 m</option>
+                                    <option value="100">100 m</option>
+                                </select>
+                            </label>
+                            <button type="button" id="reset-area">Return to trail</button>
+                        </div>
                     </div>
                 </div>
                 <div class="map-key"><span id="detail-score"></span><button id="show-diff" aria-pressed="false">Show difference</button></div>
             </figure>
-            <p id="map-help">Drag the divider to compare predictions. White dashes trace the recorded path. The cyan box marks the 12 m detail view. Red in the difference map means the fine grid predicted a higher value, blue a lower one.</p>
+            <p id="map-help">Drag the white box on either overview to choose an area, then slide the divider to compare predictions. The dashed line on the cost maps traces the recorded path. On the difference map, red means a higher prediction on the fine grid and blue means a lower one.</p>
             <details class="method">
                 <summary>What the resolution comparison measures</summary>
-                <p>In the cost view, the divider moves across the same 12 × 12 m patch, with 60 × 60 fine cells or 30 × 30 coarse cells. Speed uses the full 100 × 100 m map. For each coarse cell, the difference is the average of four fine predictions minus the coarse prediction. The color scale measures disagreement between outputs. The full grid includes extrapolated predictions.</p>
-                <p>I used the original map panels and camera frames from the evaluation. The camera leads the snow map by 12 ms and the rocky map by 63 ms. The two output heads share a backbone, with separate learned weights for each prediction.</p>
+                <p>The original 12 × 12 m trail detail shows 60 × 60 fine cost cells and 30 × 30 coarse cells. Other regions and speed views magnify the saved 100 m map images, so individual cells may blend together. Changing the view leaves the frame’s path scores unchanged.</p>
+                <p>The difference map subtracts each coarse prediction from the average of the four matching fine predictions. The colors show where the grids disagree. The full grid includes extrapolated predictions.</p>
+                <p>I used the saved trail detail and interpolated the colors in a two-pixel strip where the original crop outline covered the overview. This affects only the display. The camera leads the snow map by 12 ms and the rocky map by 63 ms. The two output heads share a backbone, with separate learned weights for each prediction.</p>
             </details>
             <p>Across 1,031 matched frames from 45 drives, the finer output had <strong>1.895 m</strong> mean path error and the coarser output had <strong>1.870 m</strong>. The finer output gave slightly more probability to the recorded speed bin, 12.58% versus 12.53%.</p>
             <p>A smaller pilot asked a different question. I varied the <em>input</em> detail by comparing native 0.2 m VolT features with repeated 0.4 m features. Over 30 windows in three held-out drives, the fine output’s error fell from 1.36 m to 1.09 m with native inputs. One drive accounted for most of that difference.</p>
@@ -422,7 +442,7 @@
         </section>
         <section class="subpage-section" id="paper">
             <h2>Summer paper and poster</h2>
-            <p><strong>Geometric-Semantic Encoding for Off-Road Autonomy<br>Evaluating Utonia Features for Traversability Estimation</strong><br>Hongyi Hu, Matthew Sivaprakasam, Wenshan Wang, and Sebastian Scherer</p>
+            <p><strong>Geometric-Semantic Encoding for Off-Road Autonomy<br>Evaluating Utonia Features for Traversability Estimation</strong><br>Hongyi Hu, Matthew Sivaprakasam, <a href="https://theairlab.org/team/wenshan/">Wenshan Wang</a>, and <a href="https://theairlab.org/team/sebastian/">Sebastian Scherer</a></p>
             <p>The RISS paper covers the initial Utonia integration, runtime tests and feature stability study. The learned fusion models, planning comparisons and VolT experiments are follow-up work.</p>
             <div class="subpage-links">
                 <a class="subpage-link-btn" href="../assets/cmu-riss-2026-paper.pdf">RISS paper (PDF)</a>
@@ -432,7 +452,7 @@
     </main>
     <div class="mx-auto max-w-3xl px-4 sm:px-8 py-8 text-center text-sm opacity-75"><p>&copy; Hongyi (Ethan) Hu</p></div>
     <script src="../subpage.js"></script>
-    <script src="../airlab-planning.js"></script>
+    <script src="../airlab-planning.js?v=2"></script>
     <script src="../airlab.js"></script>
     <script src="../neighbors.js"></script>
 </body>

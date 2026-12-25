@@ -7,6 +7,7 @@
     <meta name="description" content="I used YOLOv8 camera masks to preserve projected LiDAR points on vehicles while thinning the background in Oxford RobotCar scenes.">
     <link rel="icon" type="image/x-icon" href="../assets/favicon.ico">
     <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../robotcar.css">
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script>(function(){try{var s=localStorage.getItem('theme');var t=s==='dark'||s==='light'?s:'light';document.documentElement.setAttribute('data-theme',t)}catch(e){document.documentElement.setAttribute('data-theme','light')}})();</script>
 </head>
@@ -16,45 +17,58 @@
     <main class="mx-auto max-w-3xl px-4 sm:px-8 prose">
         <h1 class="subpage-title">Vehicle-aware LiDAR sampling</h1>
         <div class="subpage-meta">
-            <span class="publication-venue">Oxford RobotCar dataset</span>
+            <span class="publication-venue">Oxford Radar RobotCar Dataset</span>
             <span class="subpage-year">2026</span>
         </div>
 
-        <section class="subpage-section">
-            <p>A distant car can occupy just a handful of points in a LiDAR scan. If I keep only every tenth point across the scene, I risk losing most of the car. I used the camera image to decide where to keep the detail.</p>
-            <div class="demo-video-wrap">
-                <video class="demo-video-embed" controls playsinline preload="metadata" width="1280" height="960"
-                    style="aspect-ratio: 4 / 3; height: auto;" aria-label="LiDAR points overlaid on an Oxford street scene" aria-describedby="overlay-note">
-                    <source src="../assets/robotcar-output-web.mp4" type="video/mp4">
-                    <a href="../assets/robotcar-output-web.mp4">Open the LiDAR overlay video (MP4)</a>
+        <section class="subpage-section" aria-label="Oxford street replay">
+            <p>Thinning a LiDAR scan uniformly can erase the outline of a distant car. I used a camera to locate vehicles, kept the points inside those masks and sampled one in 75 points everywhere else.</p>
+            <figure class="drive" id="drive">
+                <video class="demo-video-embed" controls playsinline muted preload="metadata"
+                    width="896" height="504" poster="../assets/robotcar-drive.jpg"
+                    aria-label="Projected LiDAR points follow traffic through Oxford and trace the outlines of parked vehicles"
+                    aria-describedby="drive-note">
+                    <source src="../assets/robotcar-drive.mp4" type="video/mp4">
+                    <a href="../assets/robotcar-drive.mp4">Open the Oxford replay</a>
                 </video>
-            </div>
-            <p class="demo-note" id="overlay-note">This clip keeps every point projected inside a vehicle mask and one in ten background points.
-                <a href="../assets/robotcar-output-web.mp4">Open the MP4</a> or
-                <a href="https://www.youtube.com/watch?v=bEA78tYEju4" target="_blank" rel="noopener">watch on YouTube</a>.
-            </p>
+                <div class="drive-scenes" role="group" aria-label="Play from a scene" hidden>
+                    <button type="button" data-start="4"><span>0:04</span> Junction</button>
+                    <button type="button" data-start="26"><span>0:26</span> Parked cars</button>
+                    <button type="button" data-start="53"><span>0:53</span> Cross traffic</button>
+                </div>
+                <div class="drive-readout" hidden>
+                    <div class="drive-status">
+                        <span class="drive-frame"></span>
+                        <span class="drive-total"></span>
+                    </div>
+                    <div class="drive-bar" aria-hidden="true"><div></div></div>
+                    <div class="drive-labels">
+                        <span>In vehicle masks <strong></strong></span>
+                        <span>Background <strong></strong></span>
+                    </div>
+                </div>
+                <figcaption id="drive-note">All 1,009 frames at camera speed (1:03). Blue points are closer and red points are farther away. The depth scale adjusts to each frame. Counts cover the full camera view, including the area cropped from this replay.</figcaption>
+            </figure>
         </section>
 
         <section class="subpage-section">
             <h2>Which points survive?</h2>
-            <p>I used YOLOv8 to mark the pixels it classified as cars, motorcycles, buses or trucks. I then projected the LiDAR returns into the camera frame using the Oxford RobotCar calibration. Each point inherits the mask value at its projected pixel.</p>
-            <figure class="subpage-figure">
-                <img src="../assets/car-segment.png" width="1280" height="960" style="height: auto;" loading="lazy"
-                    alt="Street scene with the recording car&rsquo;s hood highlighted in green and a small region on the left sidewalk highlighted in yellow.">
-                <figcaption>The camera model labels the recording car&rsquo;s own hood as a car. The sampling rule would preserve points there, too.</figcaption>
-            </figure>
-            <p>This example shows why the mask matters. A missed vehicle gets the same sparse sampling as the road, and a false detection keeps extra background points.</p>
+            <p>I used YOLOv8 to mark cars, motorcycles, buses and trucks. I projected the LiDAR returns onto the camera image and checked whether each landed inside a mask. After sampling, I kept the nearest return at each pixel.</p>
+            <p>At the junction, I kept 119,040 of the 2,510,176 points projected in <button class="drive-inspect" type="button" hidden>frame 101</button><span class="drive-frame-fallback">frame 101</span>. Of those, 93,445 fall inside vehicle masks.</p>
         </section>
 
         <section class="subpage-section">
             <h2>Code and data</h2>
             <div class="subpage-links">
                 <a href="https://github.com/PythonOrC/robotcar-dataset-sdk" target="_blank" rel="noopener" class="subpage-link-btn">Code on GitHub</a>
-                <a href="https://robotcar-dataset.robots.ox.ac.uk" target="_blank" rel="noopener" class="subpage-link-btn">Oxford RobotCar dataset</a>
+                <a href="../assets/robotcar-drive.mp4" class="subpage-link-btn">Full replay (MP4)</a>
+                <a href="../assets/robotcar-output-web.mp4" class="subpage-link-btn">Earlier run (1 in 10)</a>
             </div>
+            <p class="demo-note">I adapted the camera and LiDAR data from the <a href="https://oxford-robotics-institute.github.io/radar-robotcar-dataset/">Oxford Radar RobotCar Dataset</a> (Barnes et al., 2020 and Maddern et al., 2017). The <a href="https://oxford-robotics-institute.github.io/radar-robotcar-dataset/citation">source data</a> and these overlays are available under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
         </section>
     </main>
     <div class="mx-auto max-w-3xl px-4 sm:px-8 py-8 text-center text-sm opacity-75"><p>&copy; Hongyi (Ethan) Hu</p></div>
     <script src="../subpage.js"></script>
+    <script src="../robotcar.js"></script>
 </body>
 </html>

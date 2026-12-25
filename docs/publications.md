@@ -3,7 +3,7 @@
     <li>
         <span class="reference-type">Under revision</span>
         <div>
-            <a href="publications/halloween-storm.html">Magnetometer coverage during geomagnetic storms</a>
+            <a href="projects/space-weather.html#coverage">Magnetometer coverage during geomagnetic storms</a>
             <p>Hongyi Hu and Zhonghua Xu · <i>Space Weather</i></p>
         </div>
     </li>

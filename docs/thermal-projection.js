@@ -228,8 +228,8 @@
     };
 
     let samples;
-    let position = 1;
-    let target = 1;
+    let position = 0;
+    let target = 0;
     let animation;
     let delay;
 

@@ -6,7 +6,7 @@
     <div>
         <p class="byline">Carnegie Mellon · AirLab <span>2026–present</span></p>
         <h3><a href="projects/off-road-perception.html">Multimodal Perception and Planning for Off-Road Autonomy</a></h3>
-        <p>I built two models that combine camera and LiDAR features, then replayed recorded drives to see where the models chose different paths.</p>
+        <p>I built two models that combine camera and LiDAR data for off-road planning. In a separate test across <a href="projects/off-road-perception.html#results">45 recorded drives</a>, training with Utonia LiDAR features reduced mean path error by 19.1 cm relative to the RADIO baseline.</p>
         <div class="study-links">
             <a href="projects/off-road-perception.html#fusion">Compare paths</a>
             <a href="projects/off-road-perception.html#replay">Sun-glare replay</a>
@@ -53,15 +53,15 @@
 
 <article class="study">
     <a class="study-visual" href="projects/space-weather.html#storm-replay" tabindex="-1" aria-hidden="true">
-        <img src="assets/storm/field-0649.jpg" width="938" height="625" alt="" loading="lazy">
+        <img src="assets/storm/storm-cover.jpg" width="1200" height="720" alt="" loading="lazy">
     </a>
     <div>
         <p class="byline">Space weather · SoftwareX <span>2022–present</span></p>
         <h3><a href="projects/space-weather.html">Mapping geomagnetic storms</a></h3>
-        <p>I developed Global-GMDs to map magnetic disturbances around the world every minute. At the GEM workshop, I showed how the maps revealed a disturbance less than 100 miles across in Alaska.</p>
+        <p>I developed Global-GMDs to map magnetic disturbances minute by minute. I now study how station spacing affects what we can reconstruct during the October 2003 and May 2024 storms.</p>
         <div class="study-links">
-            <a href="assets/storm/halloween-storm.mp4">Watch video (25 s)</a>
-            <a href="projects/space-weather.html#storm-replay">Compare maps</a>
+            <a href="projects/space-weather.html#storm-replay">Watch the storm</a>
+            <a href="projects/space-weather.html#coverage">Coverage study</a>
             <a href="projects/space-weather.html#stations">Compare stations</a>
             <a href="publications/global-gmds.html">SoftwareX paper</a>
             <a href="assets/gem-2024-slides.pdf">GEM slides (PDF)</a>

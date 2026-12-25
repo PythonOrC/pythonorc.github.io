@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mapping geomagnetic storms - Hongyi Hu</title>
-    <meta name="description" content="Explore Hongyi Hu’s Global-GMDs maps of the 2003 Halloween storm. Compare magnetic field estimates with station measurements from his 2024 GEM presentation.">
+    <meta name="description" content="Watch the 2003 Halloween storm minute by minute, compare six magnetometers and explore Hongyi Hu’s work on station coverage during the October 2003 and May 2024 storms.">
     <link rel="icon" type="image/x-icon" href="../assets/favicon.ico">
     <link rel="stylesheet" href="../styles.css">
     <link rel="stylesheet" href="../storm.css">
@@ -20,82 +20,69 @@
             <span>Space weather &middot; Ground magnetometers</span>
             <span>April 2022 &ndash; present</span>
         </div>
-        <p>I developed <a href="../publications/global-gmds.html">Global-GMDs</a> with Zhonghua Xu to map
-            changes in Earth&rsquo;s magnetic field every minute. I was the first and corresponding author
-            of our <a href="https://doi.org/10.1016/j.softx.2023.101619"><em>SoftwareX</em> paper</a>.</p>
+        <p>I developed <a href="../publications/global-gmds.html">Global-GMDs</a> with
+            <a href="https://gmd.mste.illinois.edu/team/zhonghua-xu/">Zhonghua Xu</a> to map changes in
+            Earth&rsquo;s magnetic field every minute. I was the first and corresponding author of
+            our <a href="https://doi.org/10.1016/j.softx.2023.101619"><em>SoftwareX</em> paper</a>.
+            Now we study <a href="#coverage">where more ground stations would help</a>.</p>
 
         <section class="subpage-section" id="storm-replay">
-            <div class="storm-intro">
-                <h2>The 2003 Halloween storm</h2>
-                <a class="storm-watch" href="../assets/storm/halloween-storm.mp4">Watch video (25 s)</a>
-            </div>
-            <p>Drag the divider to compare the field on the left with the error on the right.
-                Each dot shows how closely neighboring stations predicted the signal at a site I left out.</p>
-            <dialog class="storm-film" aria-label="The Halloween storm at station NGK">
-                <div>
-                    <a href="../assets/storm/halloween-storm.mp4" download>Download MP4</a>
-                    <form method="dialog"><button type="submit">Close &times;</button></form>
-                </div>
-                <video width="1600" height="900" src="../assets/storm/halloween-storm.mp4" controls playsinline
-                    preload="none" aria-label="Five snapshots of the global disturbance alongside the observed and reconstructed field at NGK">
-                    <a href="../assets/storm/halloween-storm.mp4">Watch the video</a>
-                </video>
-            </dialog>
-
+            <h2>The 2003 Halloween storm, minute by minute</h2>
+            <p>In just five minutes, a band of blue spreads across northern Canada and Alaska.
+                Play the full sequence or jump to one of the five moments from my
+                <a href="../publications/gem-2024.html">2024 GEM workshop talk</a>.</p>
             <figure class="storm-figure" id="storm-map">
                 <div class="storm-panel">
                     <div class="storm-top">
                         <div class="storm-date">29 Oct 2003 <time datetime="2003-10-29T06:49Z">06:49 UTC</time></div>
-                        <div class="storm-regions" role="group" aria-label="Zoom map">
+                        <div class="storm-regions" role="group" aria-label="Zoom the storm map">
                             <button type="button" aria-pressed="true">World</button>
                             <button type="button" aria-pressed="false">Europe</button>
                             <button type="button" aria-pressed="false">Alaska</button>
                         </div>
                     </div>
                     <div class="storm-view">
-                        <div class="storm-layer storm-error">
-                            <img src="../assets/storm/error-0649.jpg" alt="Relative error at individual stations. Several in central Europe fall in the lowest error band.">
-                        </div>
-                        <div class="storm-layer storm-field">
-                            <img src="../assets/storm/field-0649.jpg" alt="Strong negative magnetic disturbances across northern latitudes.">
-                        </div>
-                        <div class="storm-line" aria-hidden="true">
-                            <svg viewBox="0 0 36 36" width="36" height="36" fill="none">
-                                <circle cx="18" cy="18" r="17" stroke="white" stroke-width="1.5" fill="#101e31"/>
-                                <path d="m14 13-5 5 5 5m8-10 5 5-5 5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                        </div>
-                        <input class="storm-split" type="range" min="0" max="100" value="43" aria-label="Reveal magnetic field on the left or station error on the right">
+                        <video controls muted playsinline preload="metadata" width="1600" height="1000"
+                            src="../assets/storm/halloween-storm.mp4" poster="../assets/storm/storm-poster.jpg"
+                            aria-label="A map for every minute from 06:11 through 08:03 UTC. The strongest negative changes sweep across the northern latitudes and weaken toward the end.">
+                            <a href="../assets/storm/halloween-storm.mp4">Watch the 2003 storm</a>
+                        </video>
                     </div>
-                    <div class="storm-keys">
-                        <div class="field-key">
-                            <span>Field change (nT)</span>
-                            <div class="field-scale"></div>
-                            <div class="field-ticks"><span>&minus;2,000</span><span>&minus;1,000</span><span>0</span><span>+1,000</span></div>
-                        </div>
-                        <div class="error-key">
-                            <span>Relative error</span>
-                            <div class="error-bins">
-                                <span>0&ndash;5%</span><span>5&ndash;15%</span><span>15&ndash;30%</span><span>30&ndash;45%</span><span>&gt;45%</span>
-                            </div>
+                    <div class="storm-key">
+                        <span>Field change (nT)</span>
+                        <div class="storm-gradient"><span>&minus;2,000</span><span>0</span><span>+2,000</span></div>
+                        <span class="station-key">Stations</span>
+                    </div>
+                    <div class="storm-transport">
+                        <button type="button" class="storm-play" aria-label="Play the full storm replay">Play</button>
+                        <div class="storm-track">
+                            <div class="storm-ticks" aria-hidden="true"></div>
+                            <input type="range" min="0" max="112" step="1" value="38"
+                                aria-label="Time of the storm on October 29, 2003" aria-valuetext="06:49 UTC">
                         </div>
                     </div>
-                    <div class="storm-playback">
-                        <button class="storm-play" type="button">Play</button>
-                        <div class="storm-moments" role="group" aria-label="Map time in UTC">
-                            <button type="button" aria-pressed="false">06:11</button>
-                            <button type="button" aria-pressed="false">06:16</button>
-                            <button type="button" aria-pressed="false">06:35</button>
-                            <button type="button" aria-pressed="true">06:49</button>
-                            <button type="button" aria-pressed="false">08:03</button>
-                        </div>
+                    <div class="storm-moments" role="group" aria-label="Pause at a moment from the GEM talk, in UTC">
+                        <button type="button" data-minute="0" aria-pressed="false">06:11</button>
+                        <button type="button" data-minute="5" aria-pressed="false">06:16</button>
+                        <button type="button" data-minute="24" aria-pressed="false">06:35</button>
+                        <button type="button" data-minute="38" aria-pressed="true">06:49</button>
+                        <button type="button" data-minute="112" aria-pressed="false">08:03</button>
                     </div>
-                    <p class="storm-note" aria-live="polite">Several stations in central Europe fall in the lowest error band (0&ndash;5%) even as the field changes sharply.</p>
                 </div>
-                <noscript><img src="../assets/storm/field-0649.jpg" alt="Global magnetic field at 06:49 UTC on October 29, 2003."></noscript>
-                <figcaption>Five snapshots from my <a href="../publications/gem-2024.html">2024 GEM workshop presentation</a>.
-                    The field scale is in nanotesla (nT). Relative error can be large when the measured signal is near zero.</figcaption>
+                <figcaption>Blue shows negative changes in the horizontal field and orange shows positive ones.
+                    The white dots mark stations. Each second of video covers four minutes of the storm.
+                    <a href="../assets/storm/halloween-storm.mp4">Open video (28 s)</a></figcaption>
             </figure>
+            <details class="storm-method">
+                <summary>How I made the replay</summary>
+                <p>I reran Global-GMDs on the <a href="https://github.com/PythonOrC/SpaceWeather-SoftwareX/tree/main/software/data/sample">public SuperMAG sample</a>
+                    from our paper. I excluded stations with gaps lasting at least 10% of the replay interval.
+                    That left 189 of 206 stations. The software filled shorter gaps by linear interpolation.
+                    For each of the 113 minutes, I used kriging
+                    to estimate the field between stations on a half-degree grid.</p>
+                <p>The horizontal disturbance takes its sign from the northward component. The color scale
+                    stays fixed throughout the video and saturates at &plusmn;2,000 nanotesla.</p>
+            </details>
         </section>
 
         <section class="subpage-section" id="stations">
@@ -119,35 +106,51 @@
                     <svg role="img" aria-label="Observed and estimated field changes during the 2003 Halloween storm"></svg>
                 </div>
                 <p class="trace-story" aria-live="polite"></p>
-                <figcaption>I traced the curves from the <a class="trace-source" href="../assets/gem-2024-slides.pdf#page=11">original NGK chart</a>
-                    in my GEM talk. The lines connect selected times, and the vertical scale changes by station.</figcaption>
+                <figcaption>The curves follow the <a class="trace-source" href="../assets/gem-2024-slides.pdf#page=11">original NGK chart</a>
+                    in my GEM talk. They connect nine selected times. The vertical scale changes by station.</figcaption>
             </figure>
             <noscript><p><a href="../assets/gem-2024-slides.pdf#page=9">See all six station charts in the GEM slides.</a></p></noscript>
         </section>
 
-        <section class="subpage-section">
-            <h2>From observations to a global map</h2>
-            <p>I started by writing an <a href="supermag-api.html">R interface for SuperMAG</a> so researchers
-                could retrieve observations directly from their scripts. With Global-GMDs, I used kriging
-                to estimate the disturbance on a half-degree grid. The method looks at how measurements
-                vary with distance to decide how much weight to give each station.</p>
-            <p>At the GEM workshop, I showed how this comparison revealed a disturbance less than
-                100 miles across in Alaska. Nearby stations recorded opposite changes in the field.
-                I proposed spreading instruments across an area so the network could detect changes along both latitude and longitude.</p>
+        <section class="subpage-section" id="coverage">
+            <h2>Where would another station help?</h2>
+            <p>During the Halloween storm, nearby stations in Alaska recorded opposite changes in
+                the field. At the <a href="../assets/gem-2024-slides.pdf#page=17">GEM workshop</a>,
+                I showed how those measurements revealed a disturbance less than 100 miles across.</p>
+            <p>Zhonghua Xu and I are revising a paper for <em>Space Weather</em> comparing the October 2003 and May 2024 storms.
+                We withhold every instrument at one location so a second sensor at the same site
+                can&rsquo;t give away the answer. Then we test how station spacing and magnetic
+                latitude affect the reconstruction.</p>
+            <figure class="coverage-figure">
+                <div class="coverage-choices" role="group" aria-label="Station locations by study" hidden>
+                    <button type="button" aria-pressed="true">MagStar</button>
+                    <button type="button" aria-pressed="false">Oct 2003</button>
+                    <button type="button" aria-pressed="false">May 2024</button>
+                </div>
+                <div class="coverage-maps">
+                    <img src="../assets/storm/magstar-locations.svg" width="1000" height="640" loading="lazy"
+                        alt="MagStar sites and comparison stations in North America, with nearby pairs at Newport, Boulder, Fredericksburg and Ottawa.">
+                    <img src="../assets/storm/stations-oct-2003.svg" width="1000" height="640" loading="lazy" hidden
+                        alt="October 2003 station locations worldwide, clustered in northern Europe and North America with gaps over the oceans.">
+                    <img src="../assets/storm/stations-may-2024.svg" width="1000" height="640" loading="lazy" hidden
+                        alt="May 2024 station locations worldwide, with clusters across North America and northern Europe and stations along the Antarctic coast.">
+                </div>
+                <figcaption aria-live="polite">
+                    <span>For the May 2024 storm, I compared estimates at the same sites and times with and without MagStar observations. The four labeled observatories each have a MagStar station nearby.</span>
+                    <span hidden>During the October 2003 storm, two locations each had a pair of instruments. I grouped the instruments at each site and marked each location once on this map.</span>
+                    <span hidden>The May 2024 map shows the stations I used for the first 24 hours of the storm. Compare northern Europe with the South Pacific to see how far the nearest observation can be.</span>
+                </figcaption>
+                <noscript><p>See the global station maps for <a href="../assets/storm/stations-oct-2003.svg">October 2003</a> and <a href="../assets/storm/stations-may-2024.svg">May 2024</a>.</p></noscript>
+            </figure>
+            <p>We repeat the test over the first 12 and 24 hours of each storm to see how the time window affects the comparison.</p>
             <div class="subpage-links">
                 <a href="../publications/global-gmds.html" class="subpage-link-btn">SoftwareX paper</a>
-                <a href="https://github.com/PythonOrC/SpaceWeather-SoftwareX" class="subpage-link-btn">Code on GitHub</a>
+                <a href="https://github.com/PythonOrC/SpaceWeather-SoftwareX" class="subpage-link-btn">Mapping code</a>
+                <a href="supermag-api.html" class="subpage-link-btn">SuperMAG R interface</a>
                 <a href="../assets/gem-2024-slides.pdf" class="subpage-link-btn">GEM slides (PDF)</a>
             </div>
-        </section>
-
-        <section class="subpage-section">
-            <h2>Where would another station help?</h2>
-            <p>Our <a href="../publications/halloween-storm.html">ongoing coverage study</a> compares the
-                October 2003 and May 2024 storms. We withhold all instruments at one location together
-                and test how station spacing and magnetic latitude affect the estimates. For May 2024,
-                we also compare the same sites and times with and without observations from MagStar.</p>
-            <p class="storm-credit">We gratefully acknowledge the <a href="https://supermag.jhuapl.edu/info/?page=acknowledgement">SuperMAG collaborators</a> who provided the observations for the GEM figures.
+            <p class="storm-credit">We gratefully acknowledge the <a href="https://supermag.jhuapl.edu/info/?page=acknowledgement">SuperMAG collaborators</a> who provided the observations for the replay and GEM figures.
+                Our <a href="https://doi.org/10.1016/j.softx.2023.101619"><em>SoftwareX</em> acknowledgments</a> list the contributing observatories and investigators.
                 See <a href="https://doi.org/10.1029/2012JA017683">Gjerloev (2012)</a> for the data processing method.</p>
         </section>
     </main>
