@@ -1,0 +1,120 @@
+.seg-demo {
+    --blocked: #b35a43;
+    --clear: #d8e6db;
+    --unknown: #566173;
+    margin-top: 1rem;
+    font-size: .92rem;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+}
+
+.seg-demo button {
+    color: var(--color-global-text);
+    background: transparent;
+    padding: .52rem .62rem;
+    min-height: 2.6rem;
+    line-height: 1.3;
+    font-size: .885rem;
+    font-weight: 550;
+    border: 1px solid var(--color-border);
+    border-radius: .42rem;
+}
+
+.seg-demo button:hover { border-color: var(--color-accent); }
+.seg-demo button[aria-pressed="true"] {
+    background: var(--color-accent);
+    color: var(--color-global-bg);
+    border-color: var(--color-accent);
+}
+
+.seg-tools, .seg-controls, .seg-metric {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .4rem;
+    flex-wrap: wrap;
+}
+
+.seg-scenes, .seg-cases {
+    display: grid;
+    gap: .4rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.seg-scenes { display: flex; flex-wrap: wrap; }
+.seg-demo .seg-play, .seg-demo .seg-reset { color: var(--color-accent); border-color: transparent; }
+.seg-demo .seg-play:hover, .seg-demo .seg-reset:hover { text-decoration: underline; }
+.seg-demo .seg-play::before { content: "\25B6"; font-size: .8em; margin-right: .45em; }
+.seg-demo .seg-play.playing::before { content: "\25A0"; }
+.seg-views {
+    display: grid;
+    grid-template-columns: minmax(0, var(--aspect, 1.25fr)) minmax(0, 1fr);
+    gap: .5rem;
+    margin: .75rem 0 .4rem;
+}
+
+.seg-image {
+    position: relative;
+    background: #1e293b;
+    overflow: hidden;
+    border-radius: .38rem;
+}
+
+.seg-image canvas, .seg-image img { display: block; width: 100%; height: auto; }
+.seg-image svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.seg-views figcaption, .seg-key {
+    text-align: center;
+    color: var(--color-muted);
+    font-size: .815rem;
+    line-height: 1.4;
+}
+.seg-views figcaption { margin-top: .45rem; }
+.seg-key { display: flex; flex-wrap: wrap; justify-content: end; gap: .3rem .75rem; margin-bottom: 1rem; }
+.seg-key span::before {
+    content: "";
+    background: var(--blocked);
+    border: 1px solid #0002;
+    width: .73em;
+    height: .73em;
+    display: inline-block;
+    margin-right: .35em;
+    border-radius: .12rem;
+}
+.seg-key span:nth-child(2)::before { background: var(--clear); }
+.seg-key span:nth-child(3)::before { background: var(--unknown); }
+
+.seg-cases { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.seg-result { margin: .85rem 0; min-height: 4.5em; }
+.seg-result strong { display: block; margin-bottom: .2rem; }
+.seg-result span { color: var(--color-muted); }
+.seg-demo details { border-block: 1px solid var(--color-border); padding: .75rem 0; }
+.seg-demo details p { margin-top: .8rem; color: var(--color-muted); }
+.seg-controls { margin-top: .5rem; }
+.seg-controls label { font-weight: 600; }
+.seg-controls output { font-family: var(--mono); font-size: .9em; }
+.seg-demo input { width: 100%; accent-color: var(--color-accent); margin: 0; height: 1.8rem; }
+.seg-metric { margin-top: .8rem; }
+.seg-track { width: 100%; height: .48rem; background: var(--color-card-bg); margin-top: .25rem; border-radius: .25rem; overflow: hidden; }
+.seg-track i { display: block; height: 100%; background: var(--color-accent); }
+
+@media (max-width: 39rem) {
+    .seg-cases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .seg-views { gap: .32rem; }
+    .seg-key { justify-content: center; }
+    .seg-views figcaption, .seg-key { font-size: .765rem; }
+    .seg-demo button { padding-inline: .45rem; font-size: .84rem; }
+    .seg-scenes { gap: .25rem; }
+    .seg-result { min-height: 6.4em; }
+}
+
+@media (max-width: 23rem) {
+    .seg-demo button { font-size: .79rem; padding-inline: .3rem; }
+    .seg-key { column-gap: .45rem; }
+}
+.seg-demo .seg-explore { font-weight: 600; color: var(--color-global-text); margin: .3rem 0; }
+.seg-explore::before { display: inline-block; content: ""; border-radius: 50%; width: .62rem; height: .62rem; margin-right: .45rem; }
+.seg-explore.seg-match::before { background: #319a83; }
+.seg-explore.seg-mismatch::before { background: #da6d45; }
+.seg-demo button, .seg-demo summary, .seg-demo input { cursor: pointer; }
+.seg-track i { transition: width .14s ease-out; }
+@media (prefers-reduced-motion: reduce) { .seg-track i { transition: none; } }

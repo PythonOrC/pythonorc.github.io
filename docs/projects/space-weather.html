@@ -3,65 +3,156 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Space Weather Research - Hongyi Hu</title>
-    <meta name="description" content="Visualization tools for solar storm impact analysis">
+    <title>Mapping geomagnetic storms - Hongyi Hu</title>
+    <meta name="description" content="Explore Hongyi Hu’s Global-GMDs maps of the 2003 Halloween storm. Compare magnetic field estimates with station measurements from his 2024 GEM presentation.">
     <link rel="icon" type="image/x-icon" href="../assets/favicon.ico">
     <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../storm.css">
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script>(function(){try{var s=localStorage.getItem('theme');var t=s==='dark'||s==='light'?s:'light';document.documentElement.setAttribute('data-theme',t)}catch(e){document.documentElement.setAttribute('data-theme','light')}})();</script>
 </head>
 <body class="bg-global-bg text-global-text antialiased subpage-body">
-    <header class="subpage-header"><div class="subpage-header-inner mx-auto max-w-3xl px-4 sm:px-8"><a href="../index.html" class="back-link">&larr; Back to Home</a><button id="theme-toggle" class="flex h-7 w-7 items-center justify-center rounded-md p-1" aria-label="Switch theme"><svg class="sun-icon h-4 w-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path></svg><svg class="moon-icon h-4 w-4" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg></button></div></header>
+    <header class="subpage-header"><div class="subpage-header-inner mx-auto max-w-3xl px-4 sm:px-8"><a href="../index.html#research" class="back-link">&larr; Back to research</a><button id="theme-toggle" class="flex h-7 w-7 items-center justify-center rounded-md p-1" aria-label="Switch theme"><svg class="sun-icon h-4 w-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path></svg><svg class="moon-icon h-4 w-4" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg></button></div></header>
 
     <main class="mx-auto max-w-3xl px-4 sm:px-8 prose">
-        <h1 class="subpage-title">Space Weather Research</h1>
+        <h1 class="subpage-title">Mapping geomagnetic storms</h1>
         <div class="subpage-meta">
-            <span class="publication-venue">Independent Research</span>
-            <span class="subpage-year">Apr 2022 &ndash; Present</span>
+            <span>Space weather &middot; Ground magnetometers</span>
+            <span>April 2022 &ndash; present</span>
         </div>
-        <div class="subpage-tags">
-            <span class="tag tag-interpretability">Space Weather</span>
-            <span class="tag tag-conference">Visualization</span>
-        </div>
+        <p>I developed <a href="../publications/global-gmds.html">Global-GMDs</a> with Zhonghua Xu to map
+            changes in Earth&rsquo;s magnetic field every minute. I was the first and corresponding author
+            of our <a href="https://doi.org/10.1016/j.softx.2023.101619"><em>SoftwareX</em> paper</a>.</p>
 
-        <section class="subpage-section">
-            <h2>Description</h2>
-            <ul class="subpage-highlights">
-                <li><strong>Project goal:</strong> Quantify and visualize solar-storm impact on ground infrastructure.</li>
-                <li><strong>Method:</strong> Global disturbance mapping plus observatory-coverage analysis for extreme events.</li>
-                <li><strong>Result:</strong> <strong>SoftwareX publication</strong> (Global-GMDs) and ongoing AGU Space Weather submission.</li>
-                <li><strong>Tech stack:</strong> Geomagnetic data pipelines, visualization tooling, and large-scale coverage analytics.</li>
-            </ul>
-        </section>
-
-        <section class="subpage-section">
-            <h2>Key Highlights</h2>
-            <ul class="subpage-highlights">
-                <li>Ongoing since April 2022 &mdash; multiple publications and presentations.</li>
-                <li>Peer-reviewed publication in Elsevier SoftwareX (Global-GMDs).</li>
-                <li>Paper under revision at AGU Space Weather (Halloween Storm).</li>
-                <li>Presentation at GEM 2024 Workshop, Colorado, USA.</li>
-                <li>SuperMAG R API adopted by ~4,000 researchers worldwide.</li>
-            </ul>
-        </section>
-
-        <section class="subpage-section">
-            <h2>Demo</h2>
-            <div class="demo-placeholder">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                <p>Interactive visualization demo coming soon.</p>
+        <section class="subpage-section" id="storm-replay">
+            <div class="storm-intro">
+                <h2>The 2003 Halloween storm</h2>
+                <a class="storm-watch" href="../assets/storm/halloween-storm.mp4">Watch video (25 s)</a>
             </div>
+            <p>Drag the divider to compare the field on the left with the error on the right.
+                Each dot shows how closely neighboring stations predicted the signal at a site I left out.</p>
+            <dialog class="storm-film" aria-label="The Halloween storm at station NGK">
+                <div>
+                    <a href="../assets/storm/halloween-storm.mp4" download>Download MP4</a>
+                    <form method="dialog"><button type="submit">Close &times;</button></form>
+                </div>
+                <video width="1600" height="900" src="../assets/storm/halloween-storm.mp4" controls playsinline
+                    preload="none" aria-label="Five snapshots of the global disturbance alongside the observed and reconstructed field at NGK">
+                    <a href="../assets/storm/halloween-storm.mp4">Watch the video</a>
+                </video>
+            </dialog>
+
+            <figure class="storm-figure" id="storm-map">
+                <div class="storm-panel">
+                    <div class="storm-top">
+                        <div class="storm-date">29 Oct 2003 <time datetime="2003-10-29T06:49Z">06:49 UTC</time></div>
+                        <div class="storm-regions" role="group" aria-label="Zoom map">
+                            <button type="button" aria-pressed="true">World</button>
+                            <button type="button" aria-pressed="false">Europe</button>
+                            <button type="button" aria-pressed="false">Alaska</button>
+                        </div>
+                    </div>
+                    <div class="storm-view">
+                        <div class="storm-layer storm-error">
+                            <img src="../assets/storm/error-0649.jpg" alt="Relative error at individual stations. Several in central Europe fall in the lowest error band.">
+                        </div>
+                        <div class="storm-layer storm-field">
+                            <img src="../assets/storm/field-0649.jpg" alt="Strong negative magnetic disturbances across northern latitudes.">
+                        </div>
+                        <div class="storm-line" aria-hidden="true">
+                            <svg viewBox="0 0 36 36" width="36" height="36" fill="none">
+                                <circle cx="18" cy="18" r="17" stroke="white" stroke-width="1.5" fill="#101e31"/>
+                                <path d="m14 13-5 5 5 5m8-10 5 5-5 5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <input class="storm-split" type="range" min="0" max="100" value="43" aria-label="Reveal magnetic field on the left or station error on the right">
+                    </div>
+                    <div class="storm-keys">
+                        <div class="field-key">
+                            <span>Field change (nT)</span>
+                            <div class="field-scale"></div>
+                            <div class="field-ticks"><span>&minus;2,000</span><span>&minus;1,000</span><span>0</span><span>+1,000</span></div>
+                        </div>
+                        <div class="error-key">
+                            <span>Relative error</span>
+                            <div class="error-bins">
+                                <span>0&ndash;5%</span><span>5&ndash;15%</span><span>15&ndash;30%</span><span>30&ndash;45%</span><span>&gt;45%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="storm-playback">
+                        <button class="storm-play" type="button">Play</button>
+                        <div class="storm-moments" role="group" aria-label="Map time in UTC">
+                            <button type="button" aria-pressed="false">06:11</button>
+                            <button type="button" aria-pressed="false">06:16</button>
+                            <button type="button" aria-pressed="false">06:35</button>
+                            <button type="button" aria-pressed="true">06:49</button>
+                            <button type="button" aria-pressed="false">08:03</button>
+                        </div>
+                    </div>
+                    <p class="storm-note" aria-live="polite">Several stations in central Europe fall in the lowest error band (0&ndash;5%) even as the field changes sharply.</p>
+                </div>
+                <noscript><img src="../assets/storm/field-0649.jpg" alt="Global magnetic field at 06:49 UTC on October 29, 2003."></noscript>
+                <figcaption>Five snapshots from my <a href="../publications/gem-2024.html">2024 GEM workshop presentation</a>.
+                    The field scale is in nanotesla (nT). Relative error can be large when the measured signal is near zero.</figcaption>
+            </figure>
+        </section>
+
+        <section class="subpage-section" id="stations">
+            <h2>Can the network reproduce a local signal?</h2>
+            <p>I compared each station&rsquo;s measurements with an estimate made without that station.
+                At NGK in central Europe, relative error stayed below 10% for most of this interval.</p>
+            <figure class="storm-traces">
+                <div class="trace-sites" role="group" aria-label="Select a station">
+                    <button type="button" aria-pressed="true">NGK <span>Europe</span></button>
+                    <button type="button" aria-pressed="false">FYU <span>Alaska</span></button>
+                    <button type="button" aria-pressed="false">SMI <span>Canada</span></button>
+                    <button type="button" aria-pressed="false">KAK <span>Japan</span></button>
+                    <button type="button" aria-pressed="false">PAC <span>South America</span></button>
+                    <button type="button" aria-pressed="false">BOU <span>U.S.</span></button>
+                </div>
+                <div class="trace-plot">
+                    <div class="trace-legend">
+                        <span>Observed</span><span>Estimated</span>
+                        <span>Field change (nT) &middot; <output>06:49 UTC</output></span>
+                    </div>
+                    <svg role="img" aria-label="Observed and estimated field changes during the 2003 Halloween storm"></svg>
+                </div>
+                <p class="trace-story" aria-live="polite"></p>
+                <figcaption>I traced the curves from the <a class="trace-source" href="../assets/gem-2024-slides.pdf#page=11">original NGK chart</a>
+                    in my GEM talk. The lines connect selected times, and the vertical scale changes by station.</figcaption>
+            </figure>
+            <noscript><p><a href="../assets/gem-2024-slides.pdf#page=9">See all six station charts in the GEM slides.</a></p></noscript>
         </section>
 
         <section class="subpage-section">
-            <h2>Links</h2>
+            <h2>From observations to a global map</h2>
+            <p>I started by writing an <a href="supermag-api.html">R interface for SuperMAG</a> so researchers
+                could retrieve observations directly from their scripts. With Global-GMDs, I used kriging
+                to estimate the disturbance on a half-degree grid. The method looks at how measurements
+                vary with distance to decide how much weight to give each station.</p>
+            <p>At the GEM workshop, I showed how this comparison revealed a disturbance less than
+                100 miles across in Alaska. Nearby stations recorded opposite changes in the field.
+                I proposed spreading instruments across an area so the network could detect changes along both latitude and longitude.</p>
             <div class="subpage-links">
-                <a href="https://doi.org/10.1016/j.softx.2023.101619" target="_blank" rel="noopener" class="subpage-link-btn">Global-GMDs (DOI)</a>
-                <a href="https://supermag.jhuapl.edu" target="_blank" rel="noopener" class="subpage-link-btn">SuperMAG</a>
+                <a href="../publications/global-gmds.html" class="subpage-link-btn">SoftwareX paper</a>
+                <a href="https://github.com/PythonOrC/SpaceWeather-SoftwareX" class="subpage-link-btn">Code on GitHub</a>
+                <a href="../assets/gem-2024-slides.pdf" class="subpage-link-btn">GEM slides (PDF)</a>
             </div>
+        </section>
+
+        <section class="subpage-section">
+            <h2>Where would another station help?</h2>
+            <p>Our <a href="../publications/halloween-storm.html">ongoing coverage study</a> compares the
+                October 2003 and May 2024 storms. We withhold all instruments at one location together
+                and test how station spacing and magnetic latitude affect the estimates. For May 2024,
+                we also compare the same sites and times with and without observations from MagStar.</p>
+            <p class="storm-credit">We gratefully acknowledge the <a href="https://supermag.jhuapl.edu/info/?page=acknowledgement">SuperMAG collaborators</a> who provided the observations for the GEM figures.
+                See <a href="https://doi.org/10.1029/2012JA017683">Gjerloev (2012)</a> for the data processing method.</p>
         </section>
     </main>
     <div class="mx-auto max-w-3xl px-4 sm:px-8 py-8 text-center text-sm opacity-75"><p>&copy; Hongyi (Ethan) Hu</p></div>
     <script src="../subpage.js"></script>
+    <script src="../storm.js"></script>
 </body>
 </html>

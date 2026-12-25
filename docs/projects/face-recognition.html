@@ -4,9 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Face Recognition Door Unlock - Hongyi Hu</title>
+    <title>Face recognition for door access - Hongyi Hu</title>
     <meta name="description"
-        content="Real-time face recognition system for door access control with anti-spoofing protection">
+        content="A door-access prototype comparing face detectors and recognition models on 59 probe images, with timings and two video demonstrations.">
     <link rel="icon" type="image/x-icon" href="../assets/favicon.ico">
     <link rel="stylesheet" href="../styles.css">
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap"
@@ -16,8 +16,8 @@
 
 <body class="bg-global-bg text-global-text antialiased subpage-body">
     <header class="subpage-header">
-        <div class="subpage-header-inner mx-auto max-w-3xl px-4 sm:px-8"><a href="../index.html"
-                class="back-link">&larr; Back to Home</a><button id="theme-toggle"
+        <div class="subpage-header-inner mx-auto max-w-3xl px-4 sm:px-8"><a href="../index.html#projects"
+                class="back-link">&larr; Back to projects</a><button id="theme-toggle"
                 class="flex h-7 w-7 items-center justify-center rounded-md p-1" aria-label="Switch theme"><svg
                     class="sun-icon h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
                     <path fill-rule="evenodd"
@@ -29,403 +29,264 @@
     </header>
 
     <main class="mx-auto max-w-3xl px-4 sm:px-8 prose">
-        <h1 class="subpage-title">Face Recognition Door Unlock System <span class="project-year">(2026)</span></h1>
+        <h1 class="subpage-title">Face recognition for door access</h1>
         <div class="subpage-meta">
-            <span class="publication-venue">Personal Project</span>
-        </div>
-        <div class="subpage-tags">
-            <span class="tag tag-safety">Computer Vision</span>
-            <span class="tag tag-conference">ML</span>
+            <span class="publication-venue">Personal prototype</span>
+            <span class="subpage-year">2026</span>
         </div>
 
         <section class="subpage-section">
-            <h2>Description</h2>
-            <ul class="subpage-highlights">
-                <li><strong>Project goal:</strong> Deliver secure, real-time face-based door access control.</li>
-                <li><strong>Method:</strong> End-to-end pipeline for quality checks, detection/alignment, embedding, matching, and anti-replay.</li>
-                <li><strong>Result:</strong> <strong>Best detector-recognizer pairs identified</strong> via latency-versus-F1 ablations.</li>
-                <li><strong>Tech stack:</strong> Python, OpenCV, dlib, MediaPipe, DeepFace/AdaFace, YOLOv8, NumPy.</li>
-            </ul>
+            <p>What happens when someone the camera has never seen walks up to the door? I built a prototype that compares each face with a gallery of enrolled people. It can reject a match if even the closest face is too far away in the model&rsquo;s feature space.</p>
+            <p>I tested different ways to detect, crop and align faces before comparing them. A short cooldown filters repeated frames. It can’t establish whether a live person is in front of the camera.</p>
         </section>
 
         <section class="subpage-section">
-            <h2>System Pipeline</h2>
-            <ul class="subpage-highlights">
-                <li><strong>Image Quality Check</strong> &mdash; Brightness, blur/sharpness, and lighting uniformity
-                    filtering.</li>
-                <li><strong>Face Detection</strong> &mdash; Pluggable backends: dlib HOG/CNN, MediaPipe, OpenCV DNN,
-                    YOLO.</li>
-                <li><strong>Preprocessing</strong> &mdash; Crop, pad/resize, and optional eye-based alignment.</li>
-                <li><strong>Embedding Extraction</strong> &mdash; dlib ResNet (128-D), DeepFace (varies), or AdaFace
-                    (512-D).</li>
-                <li><strong>Database Matching</strong> &mdash; Threshold-based with margin verification for unambiguous
-                    matches.</li>
-                <li><strong>Anti-Replay</strong> &mdash; Frame hash comparison and reuse cooldown to detect spoofing.
-                </li>
-                <li><strong>Debug Panel</strong> &mdash; 3&times;3 grid showing intermediate processing images in real
-                    time.</li>
-            </ul>
-        </section>
+            <h2>Two errors in 59 tests</h2>
+            <p>I enrolled 15 people using 30 images, then tested 59 separate images. MediaPipe detection with dlib recognition gave the highest F1 score in this comparison, <strong>0.980</strong> at a distance threshold of 0.60.</p>
+            <p>The model correctly matched 48 images and rejected 9 unfamiliar faces. It missed one enrolled person and accepted one of the 10 unfamiliar probes. That false match matters for a door, even with a high overall score.</p>
+            <p>Detection and face embedding together took <strong>164.4 ms</strong> on average for the top configuration. Generating the embedding accounted for 163.1 ms of that time.</p>
 
-        <section class="subpage-section">
-            <h2>Ablation Results (Latency vs Quality)</h2>
-            <p>
-                The chart below summarizes the best threshold per configuration from
-                <code>FaceRecognition/ablation_results.csv</code>. X-axis is total per-face latency
-                (<code>avg_detection_ms + avg_embedding_ms</code>), and Y-axis is F1 score.
-            </p>
-            <figure class="subpage-figure">
-                <img src="../assets/face-ablation-latency-f1.png" alt="Face recognition ablation chart showing latency vs F1 across detector and recognizer combinations" loading="lazy" />
-                <figcaption>Best-threshold configurations: tradeoff between runtime latency and recognition F1.</figcaption>
-            </figure>
             <div class="ablation-table-wrap">
-                <table class="ablation-table">
+                <table class="ablation-table" aria-label="Three detector configurations using dlib recognition and a 0.60 distance threshold">
                     <thead>
                         <tr>
-                            <th>Config</th>
-                            <th>Threshold</th>
-                            <th>Params</th>
-                            <th>Embed Dim</th>
-                            <th>Total Latency (ms)</th>
-                            <th>FPS Est.</th>
-                            <th>Accuracy</th>
-                            <th>Precision</th>
-                            <th>F1</th>
+                            <th scope="col">Face detector</th>
+                            <th scope="col">Time (ms)</th>
+                            <th scope="col">F1</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td>mediapipe + dlib</td>
-                            <td>0.60</td>
-                            <td>pad_resize, align=False</td>
-                            <td>128</td>
-                            <td>164.4</td>
-                            <td>6.08</td>
-                            <td>0.966</td>
-                            <td>0.980</td>
-                            <td>0.980</td>
-                        </tr>
-                        <tr>
-                            <td>dlib_hog + dlib</td>
-                            <td>0.60</td>
-                            <td>none, align=True</td>
-                            <td>128</td>
-                            <td>187.3</td>
-                            <td>5.34</td>
-                            <td>0.949</td>
-                            <td>0.941</td>
-                            <td>0.970</td>
-                        </tr>
-                        <tr>
-                            <td>mediapipe + dlib</td>
-                            <td>0.60</td>
-                            <td>pad_resize, align=True</td>
-                            <td>128</td>
-                            <td>207.4</td>
-                            <td>4.82</td>
-                            <td>0.949</td>
-                            <td>0.979</td>
-                            <td>0.969</td>
-                        </tr>
-                        <tr>
-                            <td>dlib_hog + dlib</td>
-                            <td>0.60</td>
-                            <td>resize, align=True</td>
-                            <td>128</td>
-                            <td>188.4</td>
-                            <td>5.31</td>
-                            <td>0.932</td>
-                            <td>0.939</td>
-                            <td>0.958</td>
-                        </tr>
-                        <tr>
-                            <td>yolo + dlib</td>
-                            <td>0.60</td>
-                            <td>pad_resize, align=True</td>
-                            <td>128</td>
-                            <td>256.1</td>
-                            <td>3.91</td>
-                            <td>0.915</td>
-                            <td>0.906</td>
-                            <td>0.950</td>
-                        </tr>
-                        <tr>
-                            <td>dlib_hog + deepface (Facenet512)</td>
-                            <td>0.40</td>
-                            <td>pad_resize, align=True</td>
-                            <td>512</td>
-                            <td>213.0</td>
-                            <td>4.69</td>
-                            <td>0.915</td>
-                            <td>1.000</td>
-                            <td>0.946</td>
-                        </tr>
+                        <tr><td>MediaPipe</td><td>164.4</td><td>0.980</td></tr>
+                        <tr><td>dlib HOG</td><td>187.3</td><td>0.970</td></tr>
+                        <tr><td>YOLO</td><td>256.1</td><td>0.950</td></tr>
                     </tbody>
                 </table>
             </div>
-        </section>
-
-        <section class="subpage-section">
-            <h2>Demo</h2>
-            <h3>Demo 1 (Clip 1)</h3>
-            <div class="demo-video-wrap">
-                <iframe class="demo-video-embed" src="https://www.youtube.com/embed/ghAfdmn4G8I"
-                    title="Face Recognition Demo 1 Video (Temporary Link)"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowfullscreen loading="lazy">
-                </iframe>
-            </div>
-            <p class="demo-note">Temporary YouTube link for Demo 1:
-                <a href="https://www.youtube.com/watch?v=ghAfdmn4G8I" target="_blank"
-                    rel="noopener">https://www.youtube.com/watch?v=ghAfdmn4G8I</a>
+            <p class="demo-note">These configurations use dlib for recognition and a 0.60 threshold. The crop and alignment settings vary.
+                <a href="../assets/face-ablation-top-configs.csv">Download all eight top configurations (CSV)</a>.
             </p>
-            <h3>Matched Frames (Clip 1)</h3>
-            <p class="demo-note">Click any frame to open gallery view.</p>
-            <div class="demo-frame-grid">
-                <button type="button" class="demo-frame-btn" data-gallery="clip1"
-                    data-src="../assets/face-recognition/clip1/clip1_frame_000381.jpg"
-                    data-alt="Clip 1 matched frame 000381"><img
-                        src="../assets/face-recognition/clip1/clip1_frame_000381.jpg"
-                        alt="Clip 1 matched frame 000381"></button>
-                <button type="button" class="demo-frame-btn" data-gallery="clip1"
-                    data-src="../assets/face-recognition/clip1/clip1_frame_000404.jpg"
-                    data-alt="Clip 1 matched frame 000404"><img
-                        src="../assets/face-recognition/clip1/clip1_frame_000404.jpg"
-                        alt="Clip 1 matched frame 000404"></button>
-                <button type="button" class="demo-frame-btn" data-gallery="clip1"
-                    data-src="../assets/face-recognition/clip1/clip1_frame_000426.jpg"
-                    data-alt="Clip 1 matched frame 000426"><img
-                        src="../assets/face-recognition/clip1/clip1_frame_000426.jpg"
-                        alt="Clip 1 matched frame 000426"></button>
-                <button type="button" class="demo-frame-btn" data-gallery="clip1"
-                    data-src="../assets/face-recognition/clip1/clip1_frame_000449.jpg"
-                    data-alt="Clip 1 matched frame 000449"><img
-                        src="../assets/face-recognition/clip1/clip1_frame_000449.jpg"
-                        alt="Clip 1 matched frame 000449"></button>
-                <button type="button" class="demo-frame-btn" data-gallery="clip1"
-                    data-src="../assets/face-recognition/clip1/clip1_frame_005329.jpg"
-                    data-alt="Clip 1 matched frame 005329"><img
-                        src="../assets/face-recognition/clip1/clip1_frame_005329.jpg"
-                        alt="Clip 1 matched frame 005329"></button>
-                <button type="button" class="demo-frame-btn" data-gallery="clip1"
-                    data-src="../assets/face-recognition/clip1/clip1_frame_005354.jpg"
-                    data-alt="Clip 1 matched frame 005354"><img
-                        src="../assets/face-recognition/clip1/clip1_frame_005354.jpg"
-                        alt="Clip 1 matched frame 005354"></button>
-                <button type="button" class="demo-frame-btn" data-gallery="clip1"
-                    data-src="../assets/face-recognition/clip1/clip1_frame_005580.jpg"
-                    data-alt="Clip 1 matched frame 005580"><img
-                        src="../assets/face-recognition/clip1/clip1_frame_005580.jpg"
-                        alt="Clip 1 matched frame 005580"></button>
-                <button type="button" class="demo-frame-btn" data-gallery="clip1"
-                    data-src="../assets/face-recognition/clip1/clip1_frame_005603.jpg"
-                    data-alt="Clip 1 matched frame 005603"><img
-                        src="../assets/face-recognition/clip1/clip1_frame_005603.jpg"
-                        alt="Clip 1 matched frame 005603"></button>
-                <button type="button" class="demo-frame-btn" data-gallery="clip1"
-                    data-src="../assets/face-recognition/clip1/clip1_frame_005936.jpg"
-                    data-alt="Clip 1 matched frame 005936"><img
-                        src="../assets/face-recognition/clip1/clip1_frame_005936.jpg"
-                        alt="Clip 1 matched frame 005936"></button>
-            </div>
-
-            <h3>Demo 2 (Clip 2)</h3>
-            <div class="demo-video-wrap">
-                <iframe class="demo-video-embed" src="https://www.youtube.com/embed/o3Uz0s1SbbY"
-                    title="Face Recognition Demo 2 Video (Temporary Link)"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowfullscreen loading="lazy">
-                </iframe>
-            </div>
-            <p class="demo-note">Temporary YouTube link for Demo 2:
-                <a href="https://www.youtube.com/watch?v=o3Uz0s1SbbY" target="_blank"
-                    rel="noopener">https://www.youtube.com/watch?v=o3Uz0s1SbbY</a>
-            </p>
-            <h3>Matched Frames (Clip 2)</h3>
-            <p class="demo-note">Click any frame to open gallery view.</p>
-            <div class="demo-frame-grid">
-                <button type="button" class="demo-frame-btn" data-gallery="clip2"
-                    data-src="../assets/face-recognition/clip2/clip2_frame_001102.jpg"
-                    data-alt="Clip 2 matched frame 001102"><img
-                        src="../assets/face-recognition/clip2/clip2_frame_001102.jpg"
-                        alt="Clip 2 matched frame 001102"></button>
-                <button type="button" class="demo-frame-btn" data-gallery="clip2"
-                    data-src="../assets/face-recognition/clip2/clip2_frame_001162.jpg"
-                    data-alt="Clip 2 matched frame 001162"><img
-                        src="../assets/face-recognition/clip2/clip2_frame_001162.jpg"
-                        alt="Clip 2 matched frame 001162"></button>
-                <button type="button" class="demo-frame-btn" data-gallery="clip2"
-                    data-src="../assets/face-recognition/clip2/clip2_frame_001194.jpg"
-                    data-alt="Clip 2 matched frame 001194"><img
-                        src="../assets/face-recognition/clip2/clip2_frame_001194.jpg"
-                        alt="Clip 2 matched frame 001194"></button>
-                <button type="button" class="demo-frame-btn" data-gallery="clip2"
-                    data-src="../assets/face-recognition/clip2/clip2_frame_001234.jpg"
-                    data-alt="Clip 2 matched frame 001234"><img
-                        src="../assets/face-recognition/clip2/clip2_frame_001234.jpg"
-                        alt="Clip 2 matched frame 001234"></button>
-                <button type="button" class="demo-frame-btn" data-gallery="clip2"
-                    data-src="../assets/face-recognition/clip2/clip2_frame_001276.jpg"
-                    data-alt="Clip 2 matched frame 001276"><img
-                        src="../assets/face-recognition/clip2/clip2_frame_001276.jpg"
-                        alt="Clip 2 matched frame 001276"></button>
-                <button type="button" class="demo-frame-btn" data-gallery="clip2"
-                    data-src="../assets/face-recognition/clip2/clip2_frame_001324.jpg"
-                    data-alt="Clip 2 matched frame 001324"><img
-                        src="../assets/face-recognition/clip2/clip2_frame_001324.jpg"
-                        alt="Clip 2 matched frame 001324"></button>
-                <button type="button" class="demo-frame-btn" data-gallery="clip2"
-                    data-src="../assets/face-recognition/clip2/clip2_frame_001356.jpg"
-                    data-alt="Clip 2 matched frame 001356"><img
-                        src="../assets/face-recognition/clip2/clip2_frame_001356.jpg"
-                        alt="Clip 2 matched frame 001356"></button>
-                <button type="button" class="demo-frame-btn" data-gallery="clip2"
-                    data-src="../assets/face-recognition/clip2/clip2_frame_001385.jpg"
-                    data-alt="Clip 2 matched frame 001385"><img
-                        src="../assets/face-recognition/clip2/clip2_frame_001385.jpg"
-                        alt="Clip 2 matched frame 001385"></button>
-                <button type="button" class="demo-frame-btn" data-gallery="clip2"
-                    data-src="../assets/face-recognition/clip2/clip2_frame_001415.jpg"
-                    data-alt="Clip 2 matched frame 001415"><img
-                        src="../assets/face-recognition/clip2/clip2_frame_001415.jpg"
-                        alt="Clip 2 matched frame 001415"></button>
-                <button type="button" class="demo-frame-btn" data-gallery="clip2"
-                    data-src="../assets/face-recognition/clip2/clip2_frame_001442.jpg"
-                    data-alt="Clip 2 matched frame 001442"><img
-                        src="../assets/face-recognition/clip2/clip2_frame_001442.jpg"
-                        alt="Clip 2 matched frame 001442"></button>
-                <button type="button" class="demo-frame-btn" data-gallery="clip2"
-                    data-src="../assets/face-recognition/clip2/clip2_frame_001472.jpg"
-                    data-alt="Clip 2 matched frame 001472"><img
-                        src="../assets/face-recognition/clip2/clip2_frame_001472.jpg"
-                        alt="Clip 2 matched frame 001472"></button>
-                <button type="button" class="demo-frame-btn" data-gallery="clip2"
-                    data-src="../assets/face-recognition/clip2/clip2_frame_001499.jpg"
-                    data-alt="Clip 2 matched frame 001499"><img
-                        src="../assets/face-recognition/clip2/clip2_frame_001499.jpg"
-                        alt="Clip 2 matched frame 001499"></button>
-                <button type="button" class="demo-frame-btn" data-gallery="clip2"
-                    data-src="../assets/face-recognition/clip2/clip2_frame_001533.jpg"
-                    data-alt="Clip 2 matched frame 001533"><img
-                        src="../assets/face-recognition/clip2/clip2_frame_001533.jpg"
-                        alt="Clip 2 matched frame 001533"></button>
-                <button type="button" class="demo-frame-btn" data-gallery="clip2"
-                    data-src="../assets/face-recognition/clip2/clip2_frame_003225.jpg"
-                    data-alt="Clip 2 matched frame 003225"><img
-                        src="../assets/face-recognition/clip2/clip2_frame_003225.jpg"
-                        alt="Clip 2 matched frame 003225"></button>
-                <button type="button" class="demo-frame-btn" data-gallery="clip2"
-                    data-src="../assets/face-recognition/clip2/clip2_frame_003296.jpg"
-                    data-alt="Clip 2 matched frame 003296"><img
-                        src="../assets/face-recognition/clip2/clip2_frame_003296.jpg"
-                        alt="Clip 2 matched frame 003296"></button>
-                <button type="button" class="demo-frame-btn" data-gallery="clip2"
-                    data-src="../assets/face-recognition/clip2/clip2_frame_005239.jpg"
-                    data-alt="Clip 2 matched frame 005239"><img
-                        src="../assets/face-recognition/clip2/clip2_frame_005239.jpg"
-                        alt="Clip 2 matched frame 005239"></button>
-                <button type="button" class="demo-frame-btn" data-gallery="clip2"
-                    data-src="../assets/face-recognition/clip2/clip2_frame_005266.jpg"
-                    data-alt="Clip 2 matched frame 005266"><img
-                        src="../assets/face-recognition/clip2/clip2_frame_005266.jpg"
-                        alt="Clip 2 matched frame 005266"></button>
-            </div>
-            <div id="demo-lightbox" class="demo-lightbox" hidden>
-                <button type="button" class="demo-lightbox-close" aria-label="Close gallery">&times;</button>
-                <button type="button" class="demo-lightbox-nav demo-lightbox-prev"
-                    aria-label="Previous image">&#10094;</button>
-                <img id="demo-lightbox-image" class="demo-lightbox-image" src="" alt="">
-                <button type="button" class="demo-lightbox-nav demo-lightbox-next"
-                    aria-label="Next image">&#10095;</button>
-            </div>
-        </section>
-
-        <section class="subpage-section">
-            <h2>Tech Stack</h2>
-            <ul class="subpage-highlights">
-                <li><strong>Python / OpenCV</strong> &mdash; Real-time webcam capture and visualization.</li>
-                <li><strong>dlib</strong> &mdash; HOG/CNN face detection and ResNet embedding.</li>
-                <li><strong>MediaPipe</strong> &mdash; Fast face detection backend.</li>
-                <li><strong>DeepFace / AdaFace</strong> &mdash; State-of-the-art recognition models.</li>
-                <li><strong>YOLOv8</strong> &mdash; Object detection-based face finding.</li>
-                <li><strong>NumPy</strong> &mdash; Embedding computation and distance metrics.</li>
-            </ul>
-        </section>
-
-        <section class="subpage-section">
-            <h2>Links</h2>
+            <figure class="subpage-figure">
+                <a href="../assets/face-ablation-latency-f1.png">
+                    <img src="../assets/face-ablation-latency-f1.png" width="1512" height="867" style="height: auto;" loading="lazy"
+                        alt="F1 versus detection and embedding time on a logarithmic scale. MediaPipe with dlib has the highest F1, while the dlib CNN configuration takes over two seconds.">
+                </a>
+                <figcaption>Each point shows one configuration at the threshold that gave its best F1 on these probes.</figcaption>
+            </figure>
             <div class="subpage-links">
-                <a href="https://github.com/PythonOrC/FaceRecognition" target="_blank" rel="noopener"
-                    class="subpage-link-btn">GitHub</a>
+                <a href="https://github.com/PythonOrC/FaceRecognition" target="_blank" rel="noopener" class="subpage-link-btn">Code on GitHub</a>
             </div>
+        </section>
+
+        <section class="subpage-section">
+            <h2>Video demonstrations</h2>
+            <p>Each gallery shows selected frames where the prototype reported a match. Open a frame, then use the arrow keys to browse or Escape to return.</p>
+
+            <h3>Clip 1</h3>
+            <div class="demo-video-wrap">
+                <a class="demo-poster" href="https://www.youtube.com/watch?v=ghAfdmn4G8I"
+                    data-embed="https://www.youtube-nocookie.com/embed/ghAfdmn4G8I" aria-label="Play clip 1 on YouTube">
+                    <img src="../assets/face-recognition/clip1/clip1_frame_000381.jpg" alt="" loading="lazy">
+                    <span aria-hidden="true">&#9654; Play clip 1</span>
+                </a>
+            </div>
+            <p class="demo-note"><a href="https://www.youtube.com/watch?v=ghAfdmn4G8I" target="_blank" rel="noopener">Watch clip 1 on YouTube</a></p>
+            <details>
+                <summary>Browse 9 matched frames from clip 1</summary>
+                <div class="demo-frame-grid">
+                    <button type="button" class="demo-frame-btn" data-gallery="clip1" aria-haspopup="dialog">
+                        <img src="../assets/face-recognition/clip1/clip1_frame_000381.jpg" loading="lazy" width="1920" height="1080"
+                            alt="Clip 1, face match in frame 381">
+                    </button>
+                    <button type="button" class="demo-frame-btn" data-gallery="clip1" aria-haspopup="dialog">
+                        <img src="../assets/face-recognition/clip1/clip1_frame_000404.jpg" loading="lazy" width="1920" height="1080"
+                            alt="Clip 1, face match in frame 404">
+                    </button>
+                    <button type="button" class="demo-frame-btn" data-gallery="clip1" aria-haspopup="dialog">
+                        <img src="../assets/face-recognition/clip1/clip1_frame_000426.jpg" loading="lazy" width="1920" height="1080"
+                            alt="Clip 1, face match in frame 426">
+                    </button>
+                    <button type="button" class="demo-frame-btn" data-gallery="clip1" aria-haspopup="dialog">
+                        <img src="../assets/face-recognition/clip1/clip1_frame_000449.jpg" loading="lazy" width="1920" height="1080"
+                            alt="Clip 1, face match in frame 449">
+                    </button>
+                    <button type="button" class="demo-frame-btn" data-gallery="clip1" aria-haspopup="dialog">
+                        <img src="../assets/face-recognition/clip1/clip1_frame_005329.jpg" loading="lazy" width="1920" height="1080"
+                            alt="Clip 1, face match in frame 5329">
+                    </button>
+                    <button type="button" class="demo-frame-btn" data-gallery="clip1" aria-haspopup="dialog">
+                        <img src="../assets/face-recognition/clip1/clip1_frame_005354.jpg" loading="lazy" width="1920" height="1080"
+                            alt="Clip 1, face match in frame 5354">
+                    </button>
+                    <button type="button" class="demo-frame-btn" data-gallery="clip1" aria-haspopup="dialog">
+                        <img src="../assets/face-recognition/clip1/clip1_frame_005580.jpg" loading="lazy" width="1920" height="1080"
+                            alt="Clip 1, face match in frame 5580">
+                    </button>
+                    <button type="button" class="demo-frame-btn" data-gallery="clip1" aria-haspopup="dialog">
+                        <img src="../assets/face-recognition/clip1/clip1_frame_005603.jpg" loading="lazy" width="1920" height="1080"
+                            alt="Clip 1, face match in frame 5603">
+                    </button>
+                    <button type="button" class="demo-frame-btn" data-gallery="clip1" aria-haspopup="dialog">
+                        <img src="../assets/face-recognition/clip1/clip1_frame_005936.jpg" loading="lazy" width="1920" height="1080"
+                            alt="Clip 1, face match in frame 5936">
+                    </button>
+                </div>
+            </details>
+
+            <h3>Clip 2</h3>
+            <div class="demo-video-wrap">
+                <a class="demo-poster" href="https://www.youtube.com/watch?v=o3Uz0s1SbbY"
+                    data-embed="https://www.youtube-nocookie.com/embed/o3Uz0s1SbbY" aria-label="Play clip 2 on YouTube">
+                    <img src="../assets/face-recognition/clip2/clip2_frame_001102.jpg" alt="" loading="lazy">
+                    <span aria-hidden="true">&#9654; Play clip 2</span>
+                </a>
+            </div>
+            <p class="demo-note"><a href="https://www.youtube.com/watch?v=o3Uz0s1SbbY" target="_blank" rel="noopener">Watch clip 2 on YouTube</a></p>
+            <details>
+                <summary>Browse 17 matched frames from clip 2</summary>
+                <div class="demo-frame-grid">
+                    <button type="button" class="demo-frame-btn" data-gallery="clip2" aria-haspopup="dialog">
+                        <img src="../assets/face-recognition/clip2/clip2_frame_001102.jpg" loading="lazy" width="1920" height="802"
+                            alt="Clip 2, face match in frame 1102">
+                    </button>
+                    <button type="button" class="demo-frame-btn" data-gallery="clip2" aria-haspopup="dialog">
+                        <img src="../assets/face-recognition/clip2/clip2_frame_001162.jpg" loading="lazy" width="1920" height="802"
+                            alt="Clip 2, face match in frame 1162">
+                    </button>
+                    <button type="button" class="demo-frame-btn" data-gallery="clip2" aria-haspopup="dialog">
+                        <img src="../assets/face-recognition/clip2/clip2_frame_001194.jpg" loading="lazy" width="1920" height="802"
+                            alt="Clip 2, face match in frame 1194">
+                    </button>
+                    <button type="button" class="demo-frame-btn" data-gallery="clip2" aria-haspopup="dialog">
+                        <img src="../assets/face-recognition/clip2/clip2_frame_001234.jpg" loading="lazy" width="1920" height="802"
+                            alt="Clip 2, face match in frame 1234">
+                    </button>
+                    <button type="button" class="demo-frame-btn" data-gallery="clip2" aria-haspopup="dialog">
+                        <img src="../assets/face-recognition/clip2/clip2_frame_001276.jpg" loading="lazy" width="1920" height="802"
+                            alt="Clip 2, face match in frame 1276">
+                    </button>
+                    <button type="button" class="demo-frame-btn" data-gallery="clip2" aria-haspopup="dialog">
+                        <img src="../assets/face-recognition/clip2/clip2_frame_001324.jpg" loading="lazy" width="1920" height="802"
+                            alt="Clip 2, face match in frame 1324">
+                    </button>
+                    <button type="button" class="demo-frame-btn" data-gallery="clip2" aria-haspopup="dialog">
+                        <img src="../assets/face-recognition/clip2/clip2_frame_001356.jpg" loading="lazy" width="1920" height="802"
+                            alt="Clip 2, face match in frame 1356">
+                    </button>
+                    <button type="button" class="demo-frame-btn" data-gallery="clip2" aria-haspopup="dialog">
+                        <img src="../assets/face-recognition/clip2/clip2_frame_001385.jpg" loading="lazy" width="1920" height="802"
+                            alt="Clip 2, face match in frame 1385">
+                    </button>
+                    <button type="button" class="demo-frame-btn" data-gallery="clip2" aria-haspopup="dialog">
+                        <img src="../assets/face-recognition/clip2/clip2_frame_001415.jpg" loading="lazy" width="1920" height="802"
+                            alt="Clip 2, face match in frame 1415">
+                    </button>
+                    <button type="button" class="demo-frame-btn" data-gallery="clip2" aria-haspopup="dialog">
+                        <img src="../assets/face-recognition/clip2/clip2_frame_001442.jpg" loading="lazy" width="1920" height="802"
+                            alt="Clip 2, face match in frame 1442">
+                    </button>
+                    <button type="button" class="demo-frame-btn" data-gallery="clip2" aria-haspopup="dialog">
+                        <img src="../assets/face-recognition/clip2/clip2_frame_001472.jpg" loading="lazy" width="1920" height="802"
+                            alt="Clip 2, face match in frame 1472">
+                    </button>
+                    <button type="button" class="demo-frame-btn" data-gallery="clip2" aria-haspopup="dialog">
+                        <img src="../assets/face-recognition/clip2/clip2_frame_001499.jpg" loading="lazy" width="1920" height="802"
+                            alt="Clip 2, face match in frame 1499">
+                    </button>
+                    <button type="button" class="demo-frame-btn" data-gallery="clip2" aria-haspopup="dialog">
+                        <img src="../assets/face-recognition/clip2/clip2_frame_001533.jpg" loading="lazy" width="1920" height="802"
+                            alt="Clip 2, face match in frame 1533">
+                    </button>
+                    <button type="button" class="demo-frame-btn" data-gallery="clip2" aria-haspopup="dialog">
+                        <img src="../assets/face-recognition/clip2/clip2_frame_003225.jpg" loading="lazy" width="1920" height="802"
+                            alt="Clip 2, face match in frame 3225">
+                    </button>
+                    <button type="button" class="demo-frame-btn" data-gallery="clip2" aria-haspopup="dialog">
+                        <img src="../assets/face-recognition/clip2/clip2_frame_003296.jpg" loading="lazy" width="1920" height="802"
+                            alt="Clip 2, face match in frame 3296">
+                    </button>
+                    <button type="button" class="demo-frame-btn" data-gallery="clip2" aria-haspopup="dialog">
+                        <img src="../assets/face-recognition/clip2/clip2_frame_005239.jpg" loading="lazy" width="1920" height="802"
+                            alt="Clip 2, face match in frame 5239">
+                    </button>
+                    <button type="button" class="demo-frame-btn" data-gallery="clip2" aria-haspopup="dialog">
+                        <img src="../assets/face-recognition/clip2/clip2_frame_005266.jpg" loading="lazy" width="1920" height="802"
+                            alt="Clip 2, face match in frame 5266">
+                    </button>
+                </div>
+            </details>
+
+            <dialog id="demo-lightbox" class="demo-lightbox" aria-label="Matched video frames">
+                <output id="demo-position" aria-live="polite"></output>
+                <button type="button" class="demo-lightbox-close" aria-label="Close gallery" autofocus>&times;</button>
+                <button type="button" class="demo-lightbox-nav demo-lightbox-prev" aria-label="Previous frame">&#10094;</button>
+                <img id="demo-lightbox-image" class="demo-lightbox-image" alt="">
+                <button type="button" class="demo-lightbox-nav demo-lightbox-next" aria-label="Next frame">&#10095;</button>
+            </dialog>
         </section>
     </main>
     <div class="mx-auto max-w-3xl px-4 sm:px-8 py-8 text-center text-sm opacity-75">
         <p>&copy; Hongyi (Ethan) Hu</p>
     </div>
     <script>
-        (function () {
-            const frameButtons = Array.from(document.querySelectorAll(".demo-frame-btn"));
-            const lightbox = document.getElementById("demo-lightbox");
-            const lightboxImage = document.getElementById("demo-lightbox-image");
-            const closeBtn = document.querySelector(".demo-lightbox-close");
-            const prevBtn = document.querySelector(".demo-lightbox-prev");
-            const nextBtn = document.querySelector(".demo-lightbox-next");
-            let currentGallery = "";
-            let currentIndex = 0;
-
-            function galleryFrames(name) {
-                return frameButtons.filter((btn) => btn.dataset.gallery === name);
-            }
-
-            function openAt(galleryName, index) {
-                const frames = galleryFrames(galleryName);
-                if (!frames.length) return;
-                currentGallery = galleryName;
-                currentIndex = (index + frames.length) % frames.length;
-                const current = frames[currentIndex];
-                lightboxImage.src = current.dataset.src;
-                lightboxImage.alt = current.dataset.alt;
-                lightbox.hidden = false;
-                document.body.style.overflow = "hidden";
-            }
-
-            function closeLightbox() {
-                lightbox.hidden = true;
-                lightboxImage.src = "";
-                document.body.style.overflow = "";
-            }
-
-            function step(delta) {
-                openAt(currentGallery, currentIndex + delta);
-            }
-
-            frameButtons.forEach((btn, idx) => {
-                btn.addEventListener("click", () => {
-                    const galleryName = btn.dataset.gallery;
-                    const frames = galleryFrames(galleryName);
-                    const index = frames.findIndex((f) => f === btn);
-                    if (index >= 0) openAt(galleryName, index);
+        (() => {
+            document.querySelectorAll('.demo-poster').forEach(poster => {
+                poster.addEventListener('click', event => {
+                    if (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) return;
+                    event.preventDefault();
+                    const player = document.createElement('iframe');
+                    player.className = 'demo-video-embed';
+                    player.title = poster.getAttribute('aria-label');
+                    player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+                    player.src = poster.dataset.embed + '?autoplay=1';
+                    poster.replaceWith(player);
+                    player.focus({ preventScroll: true });
                 });
             });
 
-            closeBtn.addEventListener("click", closeLightbox);
-            prevBtn.addEventListener("click", () => step(-1));
-            nextBtn.addEventListener("click", () => step(1));
+            const dialog = document.getElementById('demo-lightbox');
+            const image = document.getElementById('demo-lightbox-image');
+            const position = document.getElementById('demo-position');
+            let frames;
+            let index;
+            let trigger;
 
-            lightbox.addEventListener("click", (e) => {
-                if (e.target === lightbox) closeLightbox();
+            function showFrame(next) {
+                index = (next + frames.length) % frames.length;
+                image.src = frames[index].src;
+                image.alt = frames[index].alt;
+                position.textContent = 'Frame ' + (index + 1) + ' of ' + frames.length;
+            }
+
+            document.querySelectorAll('.demo-frame-grid').forEach(grid => {
+                const thumbnails = grid.querySelectorAll('img');
+                grid.querySelectorAll('button').forEach((button, i) => {
+                    button.addEventListener('click', () => {
+                        trigger = button;
+                        frames = thumbnails;
+                        showFrame(i);
+                        dialog.showModal();
+                    });
+                });
             });
 
-            document.addEventListener("keydown", (e) => {
-                if (lightbox.hidden) return;
-                if (e.key === "Escape") closeLightbox();
-                if (e.key === "ArrowLeft") step(-1);
-                if (e.key === "ArrowRight") step(1);
+            dialog.querySelector('.demo-lightbox-close').addEventListener('click', () => dialog.close());
+            dialog.querySelector('.demo-lightbox-prev').addEventListener('click', () => showFrame(index - 1));
+            dialog.querySelector('.demo-lightbox-next').addEventListener('click', () => showFrame(index + 1));
+            dialog.addEventListener('click', event => {
+                if (event.target === dialog) dialog.close();
+            });
+            dialog.addEventListener('keydown', event => {
+                if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                    event.preventDefault();
+                    showFrame(index + (event.key === 'ArrowLeft' ? -1 : 1));
+                }
+            });
+            dialog.addEventListener('close', () => {
+                image.removeAttribute('src');
+                trigger.focus({ preventScroll: true });
             });
         })();
     </script>
     <script src="../subpage.js"></script>
 </body>
-
 </html>

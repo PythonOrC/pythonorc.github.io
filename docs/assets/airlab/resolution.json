@@ -1,0 +1,149 @@
+{
+  "headPitchM": [
+    0.2,
+    0.4
+  ],
+  "inputPitchM": 0.4,
+  "mapWidthM": 100,
+  "zoomWidthM": 12,
+  "frames": 1031,
+  "drives": 45,
+  "scenes": {
+    "lap": {
+      "frame": 4822,
+      "cameraLeadMs": 63,
+      "zoomCenterUV": [
+        0.4386,
+        0.4123
+      ],
+      "fine": {
+        "mhd": 0.77969068,
+        "speed_probability": 0.12710185,
+        "speed_emd2": 1.34917498
+      },
+      "coarse": {
+        "mhd": 0.70016569,
+        "speed_probability": 0.12731744,
+        "speed_emd2": 1.33852232
+      }
+    },
+    "eight": {
+      "frame": 723,
+      "cameraLeadMs": 12,
+      "zoomCenterUV": [
+        0.5773,
+        0.5752
+      ],
+      "fine": {
+        "mhd": 2.38993883,
+        "speed_probability": 0.12192972,
+        "speed_emd2": 1.46862578
+      },
+      "coarse": {
+        "mhd": 2.4659071,
+        "speed_probability": 0.12128484,
+        "speed_emd2": 1.46102703
+      }
+    }
+  },
+  "aggregates": {
+    "radio": {
+      "0.2": {
+        "mhd": 2.11873967,
+        "speed_probability": 0.12379844,
+        "speed_emd2": 1.50152134
+      },
+      "0.4": {
+        "mhd": 2.06686996,
+        "speed_probability": 0.12285352,
+        "speed_emd2": 1.50914426
+      }
+    },
+    "supervision": {
+      "0.2": {
+        "mhd": 1.97374514,
+        "speed_probability": 0.12159158,
+        "speed_emd2": 1.54983538
+      },
+      "0.4": {
+        "mhd": 2.01390357,
+        "speed_probability": 0.11901382,
+        "speed_emd2": 1.55204142
+      }
+    },
+    "fusion": {
+      "0.2": {
+        "mhd": 1.89469575,
+        "speed_probability": 0.12575636,
+        "speed_emd2": 1.40041586
+      },
+      "0.4": {
+        "mhd": 1.86984103,
+        "speed_probability": 0.12534823,
+        "speed_emd2": 1.40499361
+      }
+    }
+  },
+  "scales": {
+    "cost": {
+      "min": 1,
+      "max": 5,
+      "stops": [
+        "#010005",
+        "#1e1149",
+        "#51127c",
+        "#832681",
+        "#b5367a",
+        "#e55064",
+        "#fb8761",
+        "#fec287",
+        "#fcfdbf"
+      ]
+    },
+    "cost-difference": {
+      "min": -2.5,
+      "max": 2.5,
+      "stops": [
+        "#063264",
+        "#2b73b3",
+        "#6bacd1",
+        "#c2ddec",
+        "#f6f7f7",
+        "#fbceb7",
+        "#e58368",
+        "#bb2a34",
+        "#67001f"
+      ]
+    },
+    "speed": {
+      "min": 2,
+      "max": 7,
+      "stops": [
+        "#440256",
+        "#472e7c",
+        "#3b528b",
+        "#2c728e",
+        "#21908d",
+        "#27ad81",
+        "#5cc863",
+        "#aadc32",
+        "#fde725"
+      ]
+    },
+    "speed-difference": {
+      "min": -0.5,
+      "max": 0.5,
+      "stops": [
+        "#063264",
+        "#2b73b3",
+        "#6bacd1",
+        "#c2ddec",
+        "#f6f7f7",
+        "#fbceb7",
+        "#e58368",
+        "#bb2a34",
+        "#67001f"
+      ]
+    }
+  }
+}

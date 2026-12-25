@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hongyi (Ethan) Hu</title>
-    <meta name="description" content="Caltech EE undergrad — robot perception, autonomous systems, computer vision">
+    <title>Hongyi (Ethan) Hu · Robotics &amp; perception</title>
+    <meta name="description" content="Hongyi (Ethan) Hu studies robot perception at Caltech and Carnegie Mellon. Research on off-road autonomy, thermal navigation and geomagnetic mapping.">
     <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
     <link rel="stylesheet" href="styles.css">
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -20,101 +20,63 @@
         })();
     </script>
 </head>
-<body class="bg-global-bg text-global-text antialiased">
-    <!-- Fixed Header -->
-    <header id="main-header" class="group">
+<body class="home">
+    <a class="skip-link" href="#research">Skip to research</a>
+    <header id="main-header">
         <div class="header-grid">
-
-            <!-- Title -->
-            <div class="header-title">
-                <span class="text-xl font-bold sm:text-2xl">Hongyi (Ethan) Hu</span>
-            </div>
-
-            <!-- Desktop Navigation -->
-            <nav class="mobile-nav-menu header-nav sm:flex sm:flex-row sm:items-center" id="navigation-menu">
+            <a class="wordmark" href="#about">Hongyi (Ethan) Hu</a>
+            <button id="toggle-navigation-menu" type="button" aria-expanded="false"
+                    aria-controls="navigation-menu" aria-label="Open navigation">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M3 6h18M3 12h18M3 18h18"/>
+                </svg>
+            </button>
+            <nav id="navigation-menu" aria-label="Main">
                 <a href="#about">About</a>
                 <a href="#research">Research</a>
                 <a href="#projects">Projects</a>
-                <a href="#teaching">Teaching</a>
-                <a href="#resume">Résumé</a>
+                <a href="#experience">Experience</a>
             </nav>
-
-            <!-- Controls -->
-            <div class="header-controls flex items-center gap-3">
-                <!-- Theme Toggle -->
-                <button id="theme-toggle" class="flex h-7 w-7 items-center justify-center rounded-md border border-accent-2/20 bg-accent-2/10 p-1 transition-colors hover:bg-accent-2/20" aria-label="Switch to dark theme">
-                    <svg class="sun-icon h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
+            <button id="theme-toggle" type="button" aria-label="Switch to dark theme">
+                <svg class="sun-icon h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
                         <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path>
                     </svg>
-                    <svg class="moon-icon h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
+                <svg class="moon-icon h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
                         <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
                     </svg>
-                </button>
-
-                <!-- Mobile Menu Toggle -->
-                <button id="toggle-navigation-menu" class="flex h-7 w-7 items-center justify-center rounded-md border border-accent-2/20 bg-accent-2/10 p-1 transition-colors hover:bg-accent-2/20 sm:hidden" aria-expanded="false" aria-label="Toggle navigation menu">
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-                    </svg>
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                    </svg>
-                </button>
-            </div>
+            </button>
         </div>
     </header>
-
-    <!-- Main Content -->
-    <main class="mx-auto max-w-3xl px-4 sm:px-8">
-        <!-- About Section -->
-        <section id="about" class="mb-16">
-            <div class="prose" id="about-content">
-                <div class="loading-spinner">Loading about content...</div>
-            </div>
+    <main id="home">
+        <noscript>
+            <h1>Hongyi (Ethan) Hu</h1>
+            <p>Electrical engineering and robotics at Caltech.</p>
+            <p><a href="projects/off-road-perception.html">Off-road perception</a> ·
+            <a href="projects/thermal-navigation.html">Thermal navigation</a> ·
+            <a href="projects/space-weather.html">Space weather</a> ·
+            <a href="assets/Hu_Hongyi_Resume.pdf">Résumé (PDF)</a></p>
+        </noscript>
+        <section id="about" data-section="about" aria-label="About Ethan"></section>
+        <section id="research" aria-labelledby="research-heading">
+            <h2 id="research-heading">Research</h2>
+            <div data-section="research"></div>
+            <div id="publications" data-section="publications"></div>
         </section>
-
-        <!-- News Section -->
-        <!-- <section id="news" class="mb-16">
-            <div class="prose" id="news-content">
-                <div class="loading-spinner">Loading news content...</div>
-            </div>
-        </section> -->
-
-        <!-- Research Section -->
-        <section id="research" class="mb-16">
-            <div class="prose" id="research-content">
-                <div class="loading-spinner">Loading research content...</div>
-            </div>
+        <section id="projects" aria-labelledby="projects-heading">
+            <h2 id="projects-heading">Projects</h2>
+            <div data-section="projects"></div>
         </section>
-
-        <!-- Projects Section -->
-        <section id="projects" class="mb-16">
-            <div class="prose" id="projects-content">
-                <div class="loading-spinner">Loading projects content...</div>
-            </div>
-        </section>
-
-        <!-- Teaching Section -->
-        <section id="teaching" class="mb-16">
-            <div class="prose" id="teaching-content">
-                <div class="loading-spinner">Loading teaching content...</div>
-            </div>
-        </section>
-
-        <!-- Resume Section -->
-        <section id="resume" class="mb-16">
-            <div class="prose" id="resume-content">
-                <div class="loading-spinner">Loading resume content...</div>
-            </div>
+        <section id="experience" aria-labelledby="experience-heading">
+            <h2 id="experience-heading">Experience</h2>
+            <div id="resume" data-section="resume"></div>
+            <div id="teaching" data-section="teaching"></div>
         </section>
     </main>
-
-    <!-- Footer -->
-    <div class="mx-auto max-w-3xl px-4 sm:px-8 py-8 text-center text-sm opacity-75">
-        <p>&copy; Hongyi (Ethan) Hu</p>
-        <p>Template by <a href="https://github.com/jrosseruk/jrosseruk.github.io" class="cactus-link" target="_blank" rel="noopener">Jack Rosser</a></p>
-    </div>
-
+    <footer>
+        <span>&copy; Hongyi (Ethan) Hu</span>
+        <span>Template by <a href="https://github.com/jrosseruk/jrosseruk.github.io">Jack Rosser</a></span>
+    </footer>
+    <script src="subpage.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

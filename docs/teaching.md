@@ -1,31 +1,18 @@
-# Teaching
-
-<div class="timeline">
-
-<div class="timeline-item">
-    <span class="timeline-dot"></span>
-    <div class="timeline-header">
-      <span class="timeline-org">ME/EE/CS 133b: Robotics</span>
-      <span class="timeline-role">Teaching Assistant (Official)</span>
-      <span class="timeline-dates">Winter 2026</span>
-    </div>
-    <div class="timeline-meta">California Institute of Technology</div>
-    <div class="timeline-desc">
-      Led office hours and quiz review sessions on motion planning, navigation, and perception, including A*, D*, roadmap methods, RRT, EST, and localization and mapping algorithms. Graded homework, programming assignments, and open-ended team project deliverables. Supported student teams in debugging planning pipelines and integrating algorithms into full robotic systems.
-    </div>
-  </div>
-
-  <div class="timeline-item">
-    <span class="timeline-dot"></span>
-    <div class="timeline-header">
-      <span class="timeline-org">ME/EE/CS 133a: Robotics</span>
-      <span class="timeline-role">Teaching Assistant (Official)</span>
-      <span class="timeline-dates">Fall 2025</span>
-    </div>
-    <div class="timeline-meta">California Institute of Technology</div>
-    <div class="timeline-desc">
-      Led weekly office hours and quiz review sessions covering rigid-body kinematics and dynamics, including planar and 3D forward/inverse kinematics, Jacobians, and manipulability. Graded homework, programming assignments, and team projects involving kinematic modeling and algorithm implementation. Provided detailed technical feedback on mathematical derivations and code correctness.
-    </div>
-  </div>
-
-</div>
+<h3>Teaching at Caltech</h3>
+<ol class="positions">
+    <li>
+        <span class="dates">Fall 2025 &amp; 2026</span>
+        <div>
+            <h3>ME/EE/CS 133a <span>Robotics teaching assistant</span></h3>
+            <p>I led office hours and reviews on rigid-body motion, inverse kinematics and dynamics, and helped students debug robot models and code.</p>
+        </div>
+    </li>
+    <li>
+        <span class="dates">Winter 2026</span>
+        <div>
+            <h3>ME/EE/CS 133b <span>Robotics teaching assistant</span></h3>
+            <p>I taught review sessions on planning algorithms such as A* and D*, localization and mapping. I helped teams integrate their planners into working robots.</p>
+        </div>
+    </li>
+</ol>
+<p class="interests">I reached the USACO Platinum Division in 2023. My amateur radio call sign is <strong>KK7NWF</strong>.</p>

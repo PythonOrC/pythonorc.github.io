@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Halloween Storm - Hongyi Hu</title>
-    <meta name="description" content="Global Magnetometer Coverage Efficacy During Geomagnetic Disturbances: A Case Study of the 2003 Halloween Storm">
+    <title>Magnetometer coverage during geomagnetic storms - Hongyi Hu</title>
+    <meta name="description" content="Hongyi Hu and Zhonghua Xu study how station spacing and magnetic latitude affect reconstructions of the October 2003 and May 2024 geomagnetic storms.">
     <link rel="icon" type="image/x-icon" href="../assets/favicon.ico">
     <link rel="stylesheet" href="../styles.css">
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap"
@@ -15,8 +15,8 @@
 
 <body class="bg-global-bg text-global-text antialiased subpage-body">
     <header class="subpage-header">
-        <div class="subpage-header-inner mx-auto max-w-3xl px-4 sm:px-8"><a href="../index.html"
-                class="back-link">&larr; Back to Home</a><button id="theme-toggle"
+        <div class="subpage-header-inner mx-auto max-w-3xl px-4 sm:px-8"><a href="../index.html#publications"
+                class="back-link">&larr; Back to publications</a><button id="theme-toggle"
                 class="flex h-7 w-7 items-center justify-center rounded-md p-1" aria-label="Switch theme"><svg
                     class="sun-icon h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
                     <path fill-rule="evenodd"
@@ -28,77 +28,49 @@
     </header>
 
     <main class="mx-auto max-w-3xl px-4 sm:px-8 prose">
-        <h1 class="subpage-title">Global Magnetometer Coverage Efficacy During Geomagnetic Disturbances: A Case Study
-            of the 2003 Halloween Storm</h1>
+        <h1 class="subpage-title">Magnetometer coverage during geomagnetic storms</h1>
         <div class="subpage-meta">
-            <span class="publication-venue">Under revision at AGU Space Weather</span>
-            <span class="subpage-year">2025&ndash;present</span>
+            <span class="publication-venue">Space Weather &middot; Manuscript under revision</span>
+            <span class="subpage-year">September 2024 &ndash; present</span>
         </div>
-        <div class="subpage-authors">Hongyi Hu (First &amp; Corresponding Author), Zhonghua Xu</div>
+        <div class="subpage-authors">Hongyi Hu and Zhonghua Xu</div>
         <div class="subpage-tags">
-            <span class="tag tag-workshop">Under Review</span>
+            <span class="tag tag-workshop">Ongoing research</span>
             <span class="tag tag-interpretability">Space Weather</span>
         </div>
 
         <section class="subpage-section">
-            <h2>Abstract</h2>
-            <p>Geomagnetic disturbances caused by solar events can have significant impacts on technology on Earth
-                through the creation of geomagnetically induced currents (GICs). This study utilizes the Global-GMD
-                model to perform an error analysis of space weather impacts during the October 29th, 2003, Halloween
-                Storm and evaluate how station spacing affects storm-time mapping accuracy. The analysis focuses on
-                small-scale local geomagnetic disturbances at high-latitude regions, particularly areas like Alaska,
-                where features less than 170 km are evident during periods of heightened geomagnetic activity.</p>
-            <p>Results indicate that while high-latitude regions experience intense, localized geomagnetic disturbances,
-                the Continental US stations&mdash;located at mid-magnetic latitudes with moderate geomagnetic
-                disturbances (200&sim;400 nT)&mdash;exhibit the highest relative errors. This is attributed to limited
-                spatial coverage, with station spacing near BOU around 1000 km, highlighting the importance of enhancing
-                monitoring networks to improve the accuracy of space weather impact assessments.</p>
+            <h2>How much can nearby stations tell us?</h2>
+            <p>Magnetometers measure the magnetic field at individual sites. To map a storm, we need to estimate
+                what happened between them. We study how the accuracy of those estimates varies with station
+                spacing and magnetic latitude during the October 2003 and May 2024 storms.</p>
+            <p>We set aside every instrument at one geographic location, then use the remaining stations
+                to estimate the field there. This prevents a second instrument at the same site from giving
+                away the answer. We compare the estimates with the recorded field over the first day of each
+                storm and repeat the test over the first half day.</p>
+            <p>For the May storm, we also test what the MagStar network adds by comparing reconstructions with
+                and without its observations at the same locations and times.</p>
         </section>
 
         <section class="subpage-section">
-            <h2>Key Points</h2>
-            <ul class="subpage-highlights">
-                <li>Small-scale (&lt;170 km) high-latitude features exist during storms; mapping accuracy depends on
-                    these structures and station spacing.</li>
-                <li>CONUS mid-latitude stations (&Delta;B &sim; 200&ndash;400 nT) show highest relative errors due to
-                    long baselines (~1000 km) and coverage gaps, not extremes.</li>
-                <li>Recommends &le;150 km spacing in auroral/sub-auroral zones and targeted gap-filling at mid-latitudes
-                    (e.g., BOU region).</li>
-                <li>Seven representative stations analyzed across high, mid, and low latitudes: FYU, SMI, B17, BOU, NGK,
-                    KAK, PAC.</li>
-                <li>NGK (Europe, dense coverage, 398.7 km avg. spacing) achieves 5.46% median relative error vs. BOU
-                    (US, sparse, 1220.6 km) at 38.08%.</li>
-                <li>2-D magnetometer arrays prove more effective than 1-D arrays for capturing localized storm features.
-                </li>
-            </ul>
-        </section>
-
-        <section class="subpage-section">
-            <h2>Links</h2>
+            <h2>The earlier Halloween storm case study</h2>
+            <p>These figures illustrate the original single-storm analysis. I presented that work at the
+                <a href="gem-2024.html">2024 GEM Summer Workshop</a> using our
+                <a href="global-gmds.html">Global-GMDs mapping software</a>.</p>
             <div class="subpage-links">
-                <span class="subpage-link-btn" style="opacity:0.5;cursor:default;">Paper (under revision)</span>
-                <span class="subpage-link-btn" style="opacity:0.5;cursor:default;">GitHub (under revision)</span>
+                <a href="../projects/space-weather.html#storm-replay" class="subpage-link-btn">Replay the GEM case study</a>
+                <a href="../projects/space-weather.html#stations" class="subpage-link-btn">Compare stations</a>
             </div>
-        </section>
-
-        <section class="subpage-section">
-            <h2>Results</h2>
-            <figure style="margin:1.5rem 0;">
-                <img src="../assets/halloween-errormap.jpg" alt="Error map of the 2003 Halloween storm"
-                    style="max-width:600px;width:100%;border-radius:8px;display:block;margin:0 auto;" loading="lazy" />
-                <figcaption style="text-align:center;font-size:0.85rem;opacity:0.75;margin-top:0.5rem;">Global error map
-                    of geomagnetic disturbances during the 2003 Halloween storm.</figcaption>
+            <figure class="subpage-figure">
+                <img src="../assets/halloween-errormap.jpg" alt="World map with stations grouped into five relative error ranges, from 0&ndash;5% to over 45%." loading="lazy">
+                <figcaption>Relative error at each withheld station at 06:49 UTC on October 29, 2003.</figcaption>
             </figure>
-            <figure style="margin:1.5rem 0;">
-                <img src="../assets/halloween-station-error.png"
-                    alt="Individual station errors during the Halloween storm"
-                    style="max-width:600px;width:100%;border-radius:8px;display:block;margin:0 auto;" loading="lazy" />
-                <figcaption style="text-align:center;font-size:0.85rem;opacity:0.75;margin-top:0.5rem;">Individual
-                    station errors during the storm.</figcaption>
+            <figure class="subpage-figure">
+                <img src="../assets/halloween-station-error.png" alt="Four time series for station NGK showing its measured and reconstructed magnetic field and the two error measures." loading="lazy">
+                <figcaption>At station NGK, the upper plots show the observed and estimated horizontal magnetic disturbance.
+                    The lower plots show the absolute error in nanotesla and the relative error as a percentage.</figcaption>
             </figure>
         </section>
-
-
     </main>
     <div class="mx-auto max-w-3xl px-4 sm:px-8 py-8 text-center text-sm opacity-75">
         <p>&copy; Hongyi (Ethan) Hu</p>

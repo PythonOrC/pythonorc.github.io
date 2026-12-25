@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Global-GMDs - Hongyi Hu</title>
-    <meta name="description" content="Global-GMDs: The Global Map of Geomagnetic Disturbances">
+    <meta name="description" content="Global-GMDs uses ground magnetometer observations and kriging to map geomagnetic disturbances. Published in SoftwareX, volume 25, February 2024.">
     <link rel="icon" type="image/x-icon" href="../assets/favicon.ico">
     <link rel="stylesheet" href="../styles.css">
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap"
@@ -15,8 +15,8 @@
 
 <body class="bg-global-bg text-global-text antialiased subpage-body">
     <header class="subpage-header">
-        <div class="subpage-header-inner mx-auto max-w-3xl px-4 sm:px-8"><a href="../index.html"
-                class="back-link">&larr; Back to Home</a><button id="theme-toggle"
+        <div class="subpage-header-inner mx-auto max-w-3xl px-4 sm:px-8"><a href="../index.html#publications"
+                class="back-link">&larr; Back to publications</a><button id="theme-toggle"
                 class="flex h-7 w-7 items-center justify-center rounded-md p-1" aria-label="Switch theme"><svg
                     class="sun-icon h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
                     <path fill-rule="evenodd"
@@ -28,76 +28,63 @@
     </header>
 
     <main class="mx-auto max-w-3xl px-4 sm:px-8 prose">
-        <h1 class="subpage-title">Global-GMDs: The Global Map of Geomagnetic Disturbances</h1>
+        <h1 class="subpage-title">Global-GMDs: The global map of geomagnetic disturbances</h1>
         <div class="subpage-meta">
-            <span class="publication-venue">Elsevier SoftwareX</span>
-            <span class="subpage-year">2023</span>
+            <span class="publication-venue">SoftwareX &middot; Volume 25, article 101619</span>
+            <span class="subpage-year">February 2024</span>
         </div>
-        <div class="subpage-authors">Hongyi Hu (First &amp; Corresponding Author), Zhonghua Xu</div>
+        <div class="subpage-authors">Hongyi Hu (first and corresponding author) and Zhonghua Xu</div>
         <div class="subpage-tags">
-            <span class="tag tag-conference">Journal</span>
+            <span class="tag tag-conference">Journal article</span>
             <span class="tag tag-interpretability">Space Weather</span>
         </div>
 
         <section class="subpage-section">
-            <h2>Abstract</h2>
-            <p>To improve the understanding and monitoring the impacts of geomagnetic disturbances (GMDs) on power grids globally, the presented software, Global-GMDs, uses magnetic field measurements from geomagnetic observatories worldwide and the Kriging method to generate global maps of GMDs. It provides better observational information during a solar storm to power grid operations and other crucial infrastructures. It can also help researchers to assess the GMDs prediction model by comparing with Global-GMDs maps and to get better understanding of physics mechanisms.</p>
-        </section>
-
-        <section class="subpage-section">
-            <h2>Key Highlights</h2>
-            <ul class="subpage-highlights">
-                <li>Published in Elsevier SoftwareX as first and corresponding author.</li>
-                <li>Uses data from over 200 geomagnetic observatories during the 2003 Halloween Storm, the strongest solar storm in the last three decades.</li>
-                <li>Employs Kriging geostatistical interpolation to generate continuous global maps of GMDs at 0.5&deg; spatial resolution and 1-minute temporal resolution.</li>
-                <li>Validated through cross-validation: 60.1% of stations achieved &le;15% relative MAE, 31.1% between 15&ndash;45%, and only 8.8% above 45%.</li>
-                <li>Reveals that higher-density observatory networks in high-latitude regions (Europe, Canada) significantly improve interpolation accuracy where disturbances are most intense.</li>
-                <li>Global maps trace storm inception in the auroral zone, propagation to mid-latitudes, peak intensity (&gt;2800 nT), and recovery phases.</li>
-            </ul>
-        </section>
-
-        <section class="subpage-section">
-            <h2>Tech Stack</h2>
-            <ul class="subpage-highlights">
-                <li><strong>MATLAB &amp; Mapping Toolbox</strong> &mdash; Data processing, Kriging interpolation, and global map visualization.</li>
-                <li><strong>Python 3, PIL, glob</strong> &mdash; GIF synthesis and post-processing.</li>
-                <li><strong>SuperMAG</strong> &mdash; Ground magnetometer data source (~200 stations).</li>
-                <li><strong>NASA ACE Satellite</strong> &mdash; Solar wind and IMF data.</li>
-            </ul>
-        </section>
-
-        <section class="subpage-section">
-            <h2>Pipeline</h2>
-            <figure style="margin:1.5rem 0;">
-                <img src="../assets/gmd-flowchart-1.png" alt="Global-GMDs pipeline flowchart (part 1)" style="max-width:600px;width:100%;border-radius:8px;display:block;margin:0 auto;" loading="lazy" />
-                <figcaption style="text-align:center;font-size:0.85rem;opacity:0.75;margin-top:0.5rem;">Pipeline flowchart (1/2).</figcaption>
-            </figure>
-            <figure style="margin:1.5rem 0;">
-                <img src="../assets/gmd-flowchart-2.png" alt="Global-GMDs pipeline flowchart (part 2)" style="max-width:600px;width:100%;border-radius:8px;display:block;margin:0 auto;" loading="lazy" />
-                <figcaption style="text-align:center;font-size:0.85rem;opacity:0.75;margin-top:0.5rem;">Pipeline flowchart (2/2).</figcaption>
-            </figure>
-        </section>
-
-        <section class="subpage-section">
-            <h2>Results</h2>
-            <figure style="margin:1.5rem 0;">
-                <img src="../assets/gmd-interpolated.png" alt="Interpolated global map of geomagnetic disturbances" style="max-width:600px;width:100%;border-radius:8px;display:block;margin:0 auto;" loading="lazy" />
-                <figcaption style="text-align:center;font-size:0.85rem;opacity:0.75;margin-top:0.5rem;">Interpolated global map of geomagnetic disturbances.</figcaption>
-            </figure>
-            <figure style="margin:1.5rem 0;">
-                <img src="../assets/gmd-errormap.jpg" alt="Error map showing prediction error at station locations when removed" style="max-width:600px;width:100%;border-radius:8px;display:block;margin:0 auto;" loading="lazy" />
-                <figcaption style="text-align:center;font-size:0.85rem;opacity:0.75;margin-top:0.5rem;">Error map: prediction error at each station location when that station is removed.</figcaption>
-            </figure>
-        </section>
-
-        <section class="subpage-section">
-            <h2>Links</h2>
+            <h2>Mapping the field between stations</h2>
+            <p>I developed Global-GMDs to turn measurements from ground magnetometers into a sequence of
+                global maps. The software uses kriging to estimate the magnetic disturbance between stations
+                on a half-degree grid, producing one map per minute.</p>
+            <p>In our paper, we used observations from the October 2003 Halloween storm to track how
+                disturbances spread from high latitudes toward the equator.</p>
             <div class="subpage-links">
-                <a href="https://doi.org/10.1016/j.softx.2023.101619" target="_blank" rel="noopener"
-                    class="subpage-link-btn">Paper (DOI)</a>
-                <a href="https://github.com/PythonOrC/SpaceWeather-SoftwareX" target="_blank" rel="noopener"
-                    class="subpage-link-btn">GitHub</a>
+                <a href="../projects/space-weather.html#storm-replay" class="subpage-link-btn">Replay the 2003 storm</a>
+                <a href="https://doi.org/10.1016/j.softx.2023.101619" target="_blank" rel="noopener" class="subpage-link-btn">Paper (DOI)</a>
+                <a href="https://github.com/PythonOrC/SpaceWeather-SoftwareX" target="_blank" rel="noopener" class="subpage-link-btn">Code on GitHub</a>
             </div>
+            <figure class="subpage-figure">
+                <img src="../assets/gmd-interpolated.png" alt="Global map showing how the magnetic field varied across the Earth during the October 2003 storm." loading="lazy">
+                <figcaption>Estimated magnetic disturbance in nanotesla at 06:49 UTC on October 29, 2003.</figcaption>
+            </figure>
+        </section>
+
+        <section class="subpage-section">
+            <h2>Checking the estimates</h2>
+            <p>We held out each station in turn and compared its measurements with estimates from the
+                rest of the network. The map below summarizes the relative mean absolute error at each site.</p>
+            <figure class="subpage-figure">
+                <img src="../assets/gmd-errormap.jpg" alt="World map grouping stations by relative mean absolute error, with many low-error sites in Europe and Canada." loading="lazy">
+                <figcaption>Green marks stations with at most 15% relative mean absolute error, yellow marks
+                    those above 15% and up to 45%, and orange marks those above 45%.</figcaption>
+            </figure>
+            <p>Our <a href="halloween-storm.html">ongoing coverage study</a> examines how those estimates depend
+                on the distribution of stations across magnetic latitudes.</p>
+        </section>
+
+        <section class="subpage-section">
+            <h2>How the software works</h2>
+            <p>The MATLAB code prepares the SuperMAG measurements, interpolates the horizontal magnetic field
+                and plots the estimates with Mapping Toolbox. A Python script combines the maps into an animation.</p>
+            <details>
+                <summary>View the processing diagrams</summary>
+                <figure class="subpage-figure">
+                    <img src="../assets/gmd-flowchart-1.png" alt="Two branches extract station coordinates and prepare magnetic observations before map generation." style="max-width:min(100%, 420px);background:white;" loading="lazy">
+                    <figcaption>Data preparation combines the station coordinates with the magnetic field measurements.</figcaption>
+                </figure>
+                <figure class="subpage-figure">
+                    <img src="../assets/gmd-flowchart-2.png" alt="The mapping loop interpolates the measurements on a grid, plots station locations and labels the map." style="background:white;" loading="lazy">
+                    <figcaption>The mapping routine repeats the interpolation and plotting steps for each minute.</figcaption>
+                </figure>
+            </details>
         </section>
 
         <section class="subpage-section">

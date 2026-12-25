@@ -1,0 +1,85 @@
+.subpage-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-inline: auto;
+}
+
+.thermal-pair {
+    display: grid;
+    /* Keep the cameras' native aspect ratios at matching display heights. */
+    grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+    gap: 1rem;
+    margin-block: 1.5rem;
+}
+
+.thermal-pair .subpage-figure {
+    margin: 0;
+}
+
+@media (max-width: 36rem) {
+    .thermal-pair {
+        grid-template-columns: 1fr;
+    }
+}
+
+.crossing, #segment-viewer { scroll-margin-top: 4.5rem; }
+.crossing video {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: .55rem;
+    background: #0c1720;
+}
+.crossing-chapters:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 .4rem;
+    margin: .48rem auto;
+}
+.crossing-chapters button {
+    font: 500 .8rem/1.5 var(--mono);
+    padding: .55rem .1rem;
+    color: var(--color-accent);
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+.crossing-chapters button:hover, .crossing-chapters button[aria-current] { text-decoration: underline; }
+.thermal-results {
+    border-collapse: collapse;
+    width: 100%;
+    margin-block: 1.5rem;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+}
+.thermal-results caption, .thermal-results small { color: var(--color-muted); font-size: .83rem; }
+.thermal-results small { display: block; font-weight: 400; }
+.thermal-results caption { text-align: left; padding-bottom: .5rem; }
+.thermal-results th, .thermal-results td { padding: .62rem .55rem; border-bottom: 1px solid var(--color-border); }
+.thermal-results th:first-child { padding-left: 0; }
+.thermal-results td { font-weight: 650; font-size: 1.1rem; }
+.thermal-results th { font-size: .93rem; }
+@media (max-width: 36rem) {
+    .crossing-chapters:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; }
+    .crossing-chapters button { text-align: left; }
+    .thermal-results th, .thermal-results td { padding: .55rem .25rem; }
+    .thermal-results th { font-size: .8rem; }
+    .thermal-results small { font-size: .73rem; }
+}
+.thermal-results th[scope="row"], .thermal-results th:first-child,
+.thermal-results small { white-space: nowrap; }
+.thermal-results th { overflow-wrap: normal; }
+
+.thermal-methods {
+    border-block: 1px solid var(--color-border);
+    padding-block: .75rem;
+    font-size: .92rem;
+}
+.thermal-methods summary { color: var(--color-accent); cursor: pointer; font-weight: 550; }
+.thermal-methods p { margin-top: .85rem; }
+#arcl-results > .thermal-results td:nth-child(2) { font-weight: 400; }
+#arcl-results > .thermal-results strong { color: var(--color-accent); }
+.seg-checks { display: flex; flex-wrap: wrap; gap: .45rem; margin-block: .75rem; }

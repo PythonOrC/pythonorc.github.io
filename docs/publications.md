@@ -1,58 +1,24 @@
-# Publications
-
-## 2023
-
-<div class="publication-card">
-    <div class="publication-content">
-        <h3 class="publication-title">
-            <a href="publications/global-gmds.html" class="publication-link">
-                Global-GMDs: The Global Map of Geomagnetic Disturbances
-            </a>
-        </h3>
-        <div class="publication-venue"><a href="https://doi.org/10.1016/j.softx.2023.101619" target="_blank" rel="noopener">Elsevier SoftwareX</a></div>
-        <div class="publication-authors">Hongyi Hu (First &amp; Corresponding Author), Zhonghua Xu</div>
-        <div class="publication-year">2023</div>
-        <div class="publication-tags">
-            <span class="tag tag-conference">Journal</span>
-            <span class="tag tag-interpretability">Space Weather</span>
+<h3>Publications &amp; presentations</h3>
+<ul class="references">
+    <li>
+        <span class="reference-type">Under revision</span>
+        <div>
+            <a href="publications/halloween-storm.html">Magnetometer coverage during geomagnetic storms</a>
+            <p>Hongyi Hu and Zhonghua Xu · <i>Space Weather</i></p>
         </div>
-    </div>
-</div>
-
-## Under Review
-
-<div class="publication-card">
-    <div class="publication-content">
-        <h3 class="publication-title">
-            <a href="publications/halloween-storm.html" class="publication-link">
-                Global Magnetometer Coverage Efficacy During Geomagnetic Disturbances: A Case Study of the 2003 Halloween Storm
-            </a>
-        </h3>
-        <div class="publication-venue">Under revision at AGU Space Weather</div>
-        <div class="publication-authors">Hongyi Hu (First &amp; Corresponding Author), Zhonghua Xu</div>
-        <div class="publication-year">2025&ndash;present</div>
-        <div class="publication-tags">
-            <span class="tag tag-workshop">Under Review</span>
-            <span class="tag tag-interpretability">Space Weather</span>
+    </li>
+    <li>
+        <span class="reference-type">Journal · 2024</span>
+        <div>
+            <a href="publications/global-gmds.html">Global-GMDs: The global map of geomagnetic disturbances</a>
+            <p>Hongyi Hu and Zhonghua Xu · <i>SoftwareX</i> 25, 101619 · <a href="https://doi.org/10.1016/j.softx.2023.101619">DOI</a></p>
         </div>
-    </div>
-</div>
-
-## Presentations
-
-<div class="publication-card">
-    <div class="publication-content">
-        <h3 class="publication-title">
-            <a href="publications/gem-2024.html" class="publication-link">
-                Global Magnetometer Coverage Efficacy During Geomagnetic Disturbances: A Case Study of the 2003 Halloween Storm
-            </a>
-        </h3>
-        <div class="publication-venue">Geospace Environment Modeling (GEM) 2024 Workshop</div>
-        <div class="publication-authors">Hongyi Hu</div>
-        <div class="publication-year">July 2024</div>
-        <div class="publication-tags">
-            <span class="tag tag-workshop">Presentation</span>
-            <span class="tag tag-interpretability">Space Weather</span>
+    </li>
+    <li>
+        <span class="reference-type">Talk · 2024</span>
+        <div>
+            <a href="publications/gem-2024.html">Global Magnetometer Coverage Efficacy During Geomagnetic Disturbances: A Case Study of the 2003 Halloween Storm</a>
+            <p>Hongyi Hu (presenter) and Zhonghua Xu · GEM Summer Workshop, Fort Collins · June 2024 · <a href="assets/gem-2024-slides.pdf">Slides (PDF)</a></p>
         </div>
-    </div>
-</div>
+    </li>
+</ul>

@@ -3,70 +3,194 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Thermal Autonomous Navigation - Hongyi Hu</title>
-    <meta name="description" content="Map-free thermal navigation for aerial robots in low-light environments">
+    <title>Detecting blocked paths with thermal and RGB cameras | Hongyi Hu</title>
+    <meta name="description" content="A synchronized pedestrian crossing and interactive RGB and thermal predictions show how I use LiDAR to label short paths at Caltech ARCL.">
     <link rel="icon" type="image/x-icon" href="../assets/favicon.ico">
     <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../thermal.css">
+    <link rel="stylesheet" href="../thermal-viewer.css">
+    <link rel="stylesheet" href="../thermal-projection.css">
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script>(function(){try{var s=localStorage.getItem('theme');var t=s==='dark'||s==='light'?s:'light';document.documentElement.setAttribute('data-theme',t)}catch(e){document.documentElement.setAttribute('data-theme','light')}})();</script>
 </head>
 <body class="bg-global-bg text-global-text antialiased subpage-body">
-    <header class="subpage-header"><div class="subpage-header-inner mx-auto max-w-3xl px-4 sm:px-8"><a href="../index.html" class="back-link">&larr; Back to Home</a><button id="theme-toggle" class="flex h-7 w-7 items-center justify-center rounded-md p-1" aria-label="Switch theme"><svg class="sun-icon h-4 w-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path></svg><svg class="moon-icon h-4 w-4" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg></button></div></header>
+    <header class="subpage-header"><div class="subpage-header-inner mx-auto max-w-3xl px-4 sm:px-8"><a href="../index.html#research" class="back-link">&larr; Back to research</a><button id="theme-toggle" class="flex h-7 w-7 items-center justify-center rounded-md p-1" aria-label="Switch theme"><svg class="sun-icon h-4 w-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path></svg><svg class="moon-icon h-4 w-4" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg></button></div></header>
 
     <main class="mx-auto max-w-3xl px-4 sm:px-8 prose">
-        <h1 class="subpage-title">Thermal Autonomous Navigation</h1>
+        <h1 class="subpage-title">Detecting blocked paths with thermal and RGB cameras</h1>
         <div class="subpage-meta">
-            <span class="publication-venue">Caltech ARCL &bull; SURF Fellow</span>
-            <span class="subpage-year">Feb 2025 &ndash; Present</span>
+            <span class="publication-venue">Caltech &bull; Autonomous Robotics and Control Lab</span>
+            <span class="subpage-year">Feb 2025 &ndash; present</span>
         </div>
-        <div class="subpage-authors">Hongyi Hu &mdash; Autonomous Robotics and Control Lab, Caltech</div>
-        <div class="subpage-tags">
-            <span class="tag tag-safety">Robotics</span>
-            <span class="tag tag-interpretability">Perception</span>
-            <span class="tag tag-workshop">Active Research</span>
-        </div>
+        <div class="subpage-authors">Research assistant mentored by Prof. Soon-Jo Chung and Dr. Nikhil Ranganathan</div>
 
         <section class="subpage-section">
-            <h2>Description</h2>
-            <ul class="subpage-highlights">
-                <li><strong>Project goal:</strong> Achieve map-free thermal navigation in low-light outdoor environments.</li>
-                <li><strong>Method:</strong> Imitation learning from planner supervision with multimodal sensing (thermal, LiDAR, IMU).</li>
-                <li><strong>Result:</strong> <strong>End-to-end thermal perception-to-action pipeline</strong> under active development and field testing.</li>
-                <li><strong>Tech stack:</strong> Python, PyTorch, ROS, thermal sensors, LiDAR, and planner-generated training targets.</li>
-            </ul>
+            <p>I trained separate thermal and RGB models to tell whether an obstacle blocks a short path in front of an RC car. On a separate drive, the thermal model detected <strong>98.1%</strong> of obstacle-blocked segments and the RGB model detected <strong>97.3%</strong> in offline tests.</p>
+            <figure class="subpage-figure crossing" id="crossing">
+                <video controls playsinline preload="metadata" width="1440" height="900" poster="../assets/thermal-crossing.jpg" aria-label="Tracking two pedestrians and comparing four successful camera predictions with LiDAR" aria-describedby="crossing-description">
+                    <source src="../assets/thermal-crossing.mp4" type="video/mp4">
+                    <a href="../assets/thermal-crossing.mp4">Watch the pedestrian crossing (MP4)</a>
+                </video>
+                <div class="crossing-chapters" role="group" aria-label="Play video chapters" hidden>
+                    <button type="button" data-time="0">0:00 Crossing</button>
+                    <button type="button" data-time="8.35">0:08 Tracking</button>
+                    <button type="button" data-time="15.5">0:16 Predictions</button>
+                    <button type="button" data-time="25">0:25 Results</button>
+                </div>
+                <figcaption id="crossing-description">The RGB and thermal cameras captured this crossing 13 milliseconds apart. The second half shows four selected predictions from other moments on the same drive.</figcaption>
+            </figure>
+            <p>I used synchronized LiDAR scans to label the ground at the instant each photo was taken. I checked the tracking method by following individual pedestrians through the map. In the example above, the revised map captures all eight cells under the nearer walker and all six under the farther one.</p>
         </section>
 
-        <section class="subpage-section">
-            <h2>Key Highlights</h2>
-            <ul class="subpage-highlights">
-                <li>Awarded Caltech Class of '52 SURF Fellowship (July 2025).</li>
-                <li>End-to-end perception-to-action pipeline for thermal navigation.</li>
-                <li>Multimodal data collection: thermal, LiDAR, and IMU.</li>
-                <li>Imitation learning from traditional planner supervision.</li>
-                <li>Modality switching for degraded sensing conditions.</li>
-                <li>Long-term goal: thermal-only deployment for practical autonomy.</li>
-            </ul>
-        </section>
-
-        <section class="subpage-section">
-            <h2>2025 SURF Report and Presentation</h2>
-            <div class="subpage-links">
-                <a href="../assets/caltech-surf-2025-report.pdf" target="_blank" rel="noopener" class="subpage-link-btn">Final Report (PDF)</a>
-                <a href="../assets/caltech-surf-2025-slides.pdf" target="_blank" rel="noopener" class="subpage-link-btn">Presentation Slides (PDF)</a>
+        <section class="subpage-section" id="segment-viewer" aria-labelledby="segment-heading">
+            <h2 id="segment-heading">Two paths through one scene</h2>
+            <p>In the thermal image, the model flags a path through a pillar and accepts one across open paving. Choose a segment or press Play all to follow four selected predictions per camera. The yellow line marks the same segment in the image and on the LiDAR map.</p>
+            <div class="seg-demo" hidden>
+                <div class="seg-tools">
+                    <div role="group" aria-label="Recorded scene" class="seg-scenes">
+                        <button type="button" aria-pressed="true">Thermal</button>
+                        <button type="button" aria-pressed="false">RGB</button>
+                    </div>
+                    <button type="button" class="seg-play">Play all</button>
+                </div>
+                <div class="seg-views">
+                    <figure>
+                        <div class="seg-image"><img alt=""><svg aria-hidden="true"></svg></div>
+                        <figcaption></figcaption>
+                    </figure>
+                    <figure>
+                        <div class="seg-image"><canvas width="500" height="500" aria-hidden="true"></canvas><svg viewBox="0 0 500 500" aria-hidden="true"></svg></div>
+                        <figcaption>LiDAR &middot; 10 m ahead</figcaption>
+                    </figure>
+                </div>
+                <div class="seg-key"><span>Obstacle zone</span><span>Clear</span><span>Unknown</span></div>
+                <div role="group" class="seg-cases" aria-label="Selected segments">
+                    <button type="button" aria-pressed="true">Pillar</button>
+                    <button type="button" aria-pressed="false">Open paving</button>
+                    <button type="button" aria-pressed="false">Tree</button>
+                    <button type="button" aria-pressed="false">Foreground</button>
+                </div>
+                <div class="seg-result" aria-live="polite" aria-atomic="true">
+                    <strong></strong>
+                    <span></span>
+                </div>
+                <details>
+                    <summary>Explore the decision threshold and error cases</summary>
+                    <p>These two examples show where the prediction and map disagree. Choose one to replay it, then move the cutoff to see how the model&rsquo;s decision changes.</p>
+                    <div class="seg-checks" role="group" aria-label="Cases where the model and map disagree">
+                        <button type="button" aria-pressed="false">False alarm</button>
+                        <button type="button" aria-pressed="false">Missed obstacle</button>
+                    </div>
+                    <div class="seg-controls">
+                        <label for="seg-cutoff">Cutoff <output for="seg-cutoff"></output></label>
+                        <button type="button" class="seg-reset">Reset</button>
+                    </div>
+                    <input type="range" id="seg-cutoff" min="0" max="1" step="0.00001">
+                    <p class="seg-explore" aria-live="polite"></p>
+                    <div class="seg-metric">Blocked segments detected <strong></strong></div>
+                    <div class="seg-track"><i></i></div>
+                    <div class="seg-metric">Visible clear segments accepted <strong></strong></div>
+                    <div class="seg-track"><i></i></div>
+                    <p>The model flags scores at or above the cutoff. The bars cover the full October 9 evaluation for this camera, excluding uncertain ground. They use scores rounded to five decimal places. Reset restores the cutoff selected on October 7.</p>
+                </details>
             </div>
+            <p class="seg-fallback">The viewer uses saved predictions from the October 9 recording. Each camera saw a different set of segments.</p>
+        </section>
+
+        <section class="subpage-section" id="ground-projection" aria-labelledby="projection-heading">
+            <h2 id="projection-heading">Aligning the map with the camera</h2>
+            <p>I fitted a plane to the ground the LiDAR measured inside the camera&rsquo;s field of view. Across 96 RGB frames from October 9, this reduced typical projection error from <strong>13.6 to 2.8 pixels</strong>. I fitted the plane on half the ground cells in each frame and checked it on the other half.</p>
+            <figure class="projection-demo" hidden>
+                <div class="projection-actions" role="group" aria-label="Compare ground projections">
+                    <button type="button" aria-pressed="false">Shared map</button>
+                    <button type="button" aria-pressed="true">Local fit</button>
+                    <button type="button" class="projection-replay">Replay</button>
+                </div>
+                <div class="projection-scene">
+                    <img src="../assets/thermal-projection-arcade.jpg" width="960" height="600" alt="A low view of benches casting shadows across a tiled arcade." loading="lazy">
+                    <svg viewBox="0 0 960 600" aria-hidden="true"></svg>
+                </div>
+                <div class="projection-key"><span>LiDAR measurement</span><span>Projected point</span></div>
+                <div class="projection-frames" role="group" aria-label="Choose a recorded camera frame">
+                    <button type="button" aria-pressed="true" data-description="A low view of benches casting shadows across a tiled arcade.">
+                        <img src="../assets/thermal-projection-arcade.jpg" alt="" width="960" height="600" loading="lazy">
+                        <span>Frame 47<small>123 points</small></span>
+                    </button>
+                    <button type="button" aria-pressed="false" data-description="An arched walkway with a bench and tiled paving in the foreground.">
+                        <img src="../assets/thermal-projection.jpg" alt="" width="960" height="600" loading="lazy">
+                        <span>Frame 86<small>79 points</small></span>
+                    </button>
+                </div>
+                <figcaption>Choose a frame and press Replay. The dots mark LiDAR measurements. The rings move from the shared map projection to the local fit.</figcaption>
+                <span class="projection-status" aria-live="polite"></span>
+            </figure>
+        </section>
+
+        <section class="subpage-section" id="arcl-results">
+            <h2>What the camera adds</h2>
+            <p>Could the models tell which paths were blocked just from their position and shape? I compared each camera model with three models that used geometry alone. Both camera models ranked blocked segments above clear ones more reliably than any of the three baselines.</p>
+            <table class="thermal-results">
+                <caption>Ranking performance on the October 9 drive &middot; AUROC, higher is better</caption>
+                <thead><tr><th scope="col">Camera</th><th scope="col">Best geometry-only model</th><th scope="col">Camera model</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Thermal</th><td>0.626</td><td><strong>0.829</strong></td></tr>
+                    <tr><th scope="row">RGB</th><td>0.570</td><td><strong>0.814</strong></td></tr>
+                </tbody>
+            </table>
+            <details class="thermal-methods">
+                <summary>Evaluation method and full detection rates</summary>
+                <p>I trained the models on one part of the October 7 drive and selected each decision threshold on a separate validation split. I evaluated straight segments 0.25 to 2 meters long on the October 9 recording. The cameras saw different segments, so each row compares models on that camera&rsquo;s own examples.</p>
+                <p>The three geometry baselines used logistic regression, nearest neighbors and boosted trees. The table above reports the strongest baseline for each camera. AUROC measures how often a blocked segment scores higher than a clear one across thresholds.</p>
+                <table class="thermal-results">
+                    <caption>November 2026 evaluation &middot; One training run per camera</caption>
+                    <thead><tr><th scope="col">Camera</th><th scope="col">Blocked segments detected</th><th scope="col">Visible clear segments accepted</th></tr></thead>
+                    <tbody>
+                        <tr><th scope="row">Thermal</th><td>98.1%<small>1,244 of 1,268</small></td><td>19.8%<small>499 of 2,514</small></td></tr>
+                        <tr><th scope="row">RGB</th><td>97.3%<small>1,429 of 1,468</small></td><td>30.1%<small>414 of 1,376</small></td></tr>
+                    </tbody>
+                </table>
+                <p>I chose thresholds that prioritized detecting obstacles. The models also flagged many clear segments. I excluded unknown ground from this comparison. The counts measure individual segment decisions in recorded images.</p>
+                <p>I also reviewed October 9 frames while refining the LiDAR labels. The crossing in the video compares two intermediate map versions. Seven of the nearer walker&rsquo;s eight cells had direct LiDAR measurements and one was inferred. Across that review, 9 of 22 pedestrian observations still had incomplete footprints.</p>
+            </details>
         </section>
 
         <section class="subpage-section">
-            <h2>Tech Stack</h2>
-            <ul class="subpage-highlights">
-                <li><strong>Python / PyTorch</strong> &mdash; Model design, training pipelines, evaluation.</li>
-                <li><strong>ROS</strong> &mdash; Sensor integration and robot control.</li>
-                <li><strong>Thermal &amp; LiDAR sensors</strong> &mdash; Multimodal data acquisition.</li>
-                <li><strong>Traditional planners</strong> &mdash; Supervision generation for imitation learning.</li>
-            </ul>
+            <h2>Where the project started</h2>
+            <p>During my 2025 Caltech Class of &rsquo;52 SURF Fellowship, I paired each camera frame with the car&rsquo;s position and orientation on a map built from LiDAR and inertial measurements.</p>
+            <figure class="subpage-figure">
+                <img src="../assets/thermal-platform.png" width="1047" height="677" alt="RC car with a LiDAR scanner on top, thermal and RGB cameras facing forward and an inertial sensor beneath them.">
+                <figcaption>The car I used to collect synchronized camera, LiDAR and inertial measurements.</figcaption>
+            </figure>
+            <div class="thermal-pair">
+                <figure class="subpage-figure">
+                    <img src="../assets/thermal-rgb.png" width="960" height="600" loading="lazy" alt="A sunlit passage between buildings with deep tree shadows across the pavement.">
+                    <figcaption>RGB view of shadows across the road</figcaption>
+                </figure>
+                <figure class="subpage-figure">
+                    <img src="../assets/thermal-lwir.png" width="640" height="512" loading="lazy" alt="The same passage in grayscale, with the tree visible against a dark sky and much less shadow contrast on the pavement.">
+                    <figcaption>Thermal view at the same instant</figcaption>
+                </figure>
+            </div>
+            <p>I asked a terrain planner to find routes to sampled goals. One outdoor drive yielded about 400 examples. The planner found a path for roughly 170 and marked 230 as infeasible. I used the first part of each successful route as a training target.</p>
+            <figure class="subpage-figure">
+                <img src="../assets/thermal-planned-path.png" width="960" height="600" loading="lazy" alt="A blue path bends around the corner of a building between green and red markers in an RGB camera frame.">
+                <figcaption>The planner&rsquo;s route projected into the camera view so I could check the training labels.</figcaption>
+            </figure>
+            <p>My longer-term goal is to extend this work to aerial robots navigating in low light and over water.</p>
+        </section>
+
+        <section class="subpage-section">
+            <h2>2025 SURF materials</h2>
+            <p>The report documents the original data collection and planner labels. Figures 1, 2 and 9 appear above.</p>
+            <div class="subpage-links">
+                <a href="../assets/caltech-surf-2025-report.pdf" target="_blank" rel="noopener" class="subpage-link-btn">Report (PDF)</a>
+                <a href="../assets/caltech-surf-2025-slides.pdf" target="_blank" rel="noopener" class="subpage-link-btn">Slides (PDF)</a>
+            </div>
         </section>
     </main>
     <div class="mx-auto max-w-3xl px-4 sm:px-8 py-8 text-center text-sm opacity-75"><p>&copy; Hongyi (Ethan) Hu</p></div>
     <script src="../subpage.js"></script>
+    <script src="../thermal-viewer.js"></script>
+    <script src="../thermal-projection.js"></script>
 </body>
 </html>

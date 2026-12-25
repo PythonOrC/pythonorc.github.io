@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>From handheld SLAM to movable objects in MuJoCo | Hongyi Hu</title>
+    <meta name="description" content="How I mapped a workspace, reconstructed a movable bin from LiDAR and RGB-D observations, and tested contact in MuJoCo at Dynamical Intelligence.">
+    <link rel="icon" type="image/x-icon" href="../assets/favicon.ico">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../scan-to-sim.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>(function(){try{var s=localStorage.getItem('theme');var t=s==='dark'||s==='light'?s:'light';document.documentElement.setAttribute('data-theme',t)}catch(e){document.documentElement.setAttribute('data-theme','light')}})();</script>
+</head>
+<body class="bg-global-bg text-global-text antialiased subpage-body">
+    <header class="subpage-header"><div class="subpage-header-inner mx-auto max-w-3xl px-4 sm:px-8"><a href="../index.html#research" class="back-link">&larr; Back to research</a><button id="theme-toggle" class="flex h-7 w-7 items-center justify-center rounded-md p-1" aria-label="Switch theme"><svg class="sun-icon h-4 w-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path></svg><svg class="moon-icon h-4 w-4" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg></button></div></header>
+
+    <main class="mx-auto max-w-3xl px-4 sm:px-8 prose">
+        <h1 class="subpage-title">From handheld SLAM to movable objects in MuJoCo</h1>
+        <div class="subpage-meta">
+            <span>Dynamical Intelligence &middot; Robotics intern</span>
+            <span>2026</span>
+        </div>
+        <p>I built a handheld mapping system and used it to turn a bin in my scan into a movable
+            object in MuJoCo. When I pushed the bin in simulation, it slid over 20&nbsp;cm
+            across the table with the ball still inside.</p>
+
+        <figure class="scan-film" id="replay">
+            <video controls playsinline muted preload="metadata" width="1296" height="810"
+                poster="../assets/scan/room.jpg" aria-describedby="scan-film-caption"
+                aria-label="The camera moves through the scanned room to a reconstructed bin. An orange ball falls inside and rolls against the walls as the bin slides.">
+                <source src="../assets/scan/replay.mp4" type="video/mp4">
+                <a href="../assets/scan/replay.mp4">Watch the room and bin replay</a>
+            </video>
+            <div role="group" aria-label="Jump to a step in the scan replay">
+                <button type="button" data-time="0">Room scan</button>
+                <button type="button" data-time="3.35">Bin</button>
+                <button type="button" data-time="5.2">Ball drop</button>
+                <button type="button" data-time="8.8">Slide</button>
+            </div>
+            <figcaption id="scan-film-caption">A flight through my LiDAR map into the MuJoCo simulation.
+                The drop and slide play at quarter speed.</figcaption>
+        </figure>
+        <nav class="scan-index" aria-label="Project sections">
+            <a href="#compare">Compare views</a>
+            <a href="#scanner">Mapper</a>
+            <a href="#teleoperation">VR grasp</a>
+        </nav>
+
+        <section class="subpage-section" id="compare">
+            <h2>What does the simulator see?</h2>
+            <p>I isolated the bin in the LiDAR map and combined 155 depth images to reconstruct
+                its shape. MuJoCo displays the textured surface and calculates contact with
+                a separate set of shapes.</p>
+            <figure class="scan-compare" aria-label="Synchronized views of the scan and simulation">
+                <div class="scan-choices" role="group" aria-label="Choose a comparison">
+                    <button type="button" aria-pressed="true" data-clip="contacts" data-start="4.4" data-split="45"
+                        data-left="Textured bin" data-right="Collisions"
+                        data-note="Watch the orange ball hit the base and roll as the bin slides. A wall flashes gold when the ball strikes it. Both views use the same MuJoCo run at quarter speed.">Contact</button>
+                    <button type="button" aria-pressed="false" data-clip="table" data-start="3.5" data-split="67"
+                        data-left="Original scan" data-right="Repaired"
+                        data-note="The bin hid part of the table from the scanner. I filled the missing surface and corrected the shadow in the recorded colors. Slide the divider over the spot where the bin stood.">Repair</button>
+                    <button type="button" aria-pressed="false" data-clip="color" data-start="0.8" data-split="50"
+                        data-left="Color first" data-right="Merge first"
+                        data-note="On the left I colored each LiDAR return before merging the points. On the right I merged the points first and then added color. Watch the edges of the table and the bin as the camera moves in.">Map color</button>
+                    <button type="button" aria-pressed="false" id="table-fit" data-clip="fit" data-start="0.7" data-split="36"
+                        data-left="Room scan" data-right="Table estimate"
+                        data-note="The cyan outline shows the table estimated by a teammate’s extension to my pipeline. I ran the fit on the measured points from my scan, excluding the patch under the bin.">Table fit</button>
+                </div>
+                <div class="scan-wipe">
+                    <img src="../assets/scan/bin.jpg" width="960" height="640" loading="lazy"
+                        alt="The textured bin on the left and its collision walls on the right, with the ball touching one wall.">
+                    <video hidden playsinline muted preload="none" aria-hidden="true"></video>
+                    <canvas hidden aria-hidden="true" width="960" height="640"></canvas>
+                    <div class="scan-sides" aria-hidden="true"><span>Textured bin</span><span>Collisions</span></div>
+                    <div class="scan-divider" aria-hidden="true"></div>
+                    <input type="range" min="0" max="100" value="45" aria-label="Reveal the textured bin on the left or the collision geometry on the right">
+                </div>
+                <div class="scan-transport">
+                    <button type="button">Play</button>
+                    <input type="range" aria-label="Seek through the comparison" min="0" max="9" step="0.01" value="4.4">
+                    <output aria-hidden="true">4.4 / 9.0 s</output>
+                </div>
+                <figcaption>
+                    <span class="scan-hint">Drag the divider to compare the two views.</span>
+                    <span class="scan-description" aria-live="polite">Watch the orange ball hit the base and roll as the bin slides. A wall flashes gold when the ball strikes it. Both views use the same MuJoCo run at quarter speed.</span>
+                </figcaption>
+                <noscript><a href="../assets/scan/contacts.mp4">Play the two views side by side</a></noscript>
+            </figure>
+        </section>
+
+        <section class="subpage-section" id="scanner">
+            <h2>Mapping the workspace by hand</h2>
+            <p>I wrote the software that records LiDAR, camera and inertial data as I walk.
+                I preserved the timestamp of each laser return so the mapping software could correct
+                for motion during the scan.</p>
+            <figure class="map-rig">
+                <div class="scanner-render">
+                    <img src="../assets/di-handheld-slam.png" width="1600" height="1200"
+                        alt="CAD rendering of the handheld rig with the laser scanner above the depth camera and a trigger on the grip.">
+                    <svg viewBox="0 0 1600 1200" aria-hidden="true">
+                        <g class="rig-mark"><path d="M380 152H778"/><circle cx="778" cy="152" r="16"/><text x="335" y="174" text-anchor="end">LiDAR</text></g>
+                        <g class="rig-mark"><path d="M970 341H1160"/><circle cx="970" cy="341" r="16"/><text x="1200" y="363">Camera</text></g>
+                        <g class="rig-mark"><path d="M864 715H1160"/><circle cx="864" cy="715" r="16"/><text x="1200" y="737">Trigger</text></g>
+                        <g class="rig-mark"><path d="M405 1012H704"/><circle cx="704" cy="1012" r="16"/><text x="365" y="1034" text-anchor="end">Battery</text></g>
+                    </svg>
+                </div>
+                <div class="rig-notes">
+                    <div role="group" aria-label="Explore the scanner">
+                        <button type="button" aria-pressed="true">LiDAR</button>
+                        <button type="button" aria-pressed="false">Camera</button>
+                        <button type="button" aria-pressed="false">Trigger</button>
+                        <button type="button" aria-pressed="false">Battery</button>
+                    </div>
+                    <p aria-live="polite">I used GLIM to combine the LiDAR and inertial measurements, recover the path of the scanner and place the returns in a common map.</p>
+                </div>
+                <figcaption>Handheld mapper &middot; Exterior CAD view</figcaption>
+            </figure>
+            <p>For a quick view of the room, I grouped the returns into two-centimeter cells and added
+                color from the camera. I kept the original points for object reconstruction so the bin&rsquo;s
+                narrow rim and tapered walls survived the conversion.</p>
+            <h3>Adapting the pipeline to new rooms</h3>
+            <p>For this scene, I supplied the table dimensions and floor height. A teammate built
+                on my pipeline to <a href="#table-fit">estimate them from new scans</a> and align
+                the robot with the map. That lets the team compare a recorded task with the
+                simulation from the robot&rsquo;s head and wrist cameras.</p>
+        </section>
+
+        <section class="subpage-section" id="teleoperation">
+            <h2>Picking up a cube with VR controls</h2>
+            <p>I also built controls that map headset and controller motions to a dual-arm robot.
+                In this separate MuJoCo task, I used the gripper to lift a cube, carry it over the blue
+                bin and release it.</p>
+            <figure class="grasp-demo">
+                <video controls playsinline muted preload="metadata" width="960" height="720" poster="../assets/di-teleoperation.jpg"
+                    aria-label="A teleoperated robot gripper picks up a white cube and drops it into the blue bin.">
+                    <source src="../assets/di-teleoperation.mp4" type="video/mp4">
+                    <a href="../assets/di-teleoperation.mp4">Watch the simulated grasp</a>
+                </video>
+                <div role="group" aria-label="Jump to a step of the grasp">
+                    <button type="button" data-time="0">Approach</button>
+                    <button type="button" data-time="4">Lift</button>
+                    <button type="button" data-time="8">Carry</button>
+                    <button type="button" data-time="11.5">Release</button>
+                </div>
+                <figcaption>VR teleoperation in MuJoCo &middot; 16 seconds. This task uses its own table and bins.</figcaption>
+            </figure>
+        </section>
+    </main>
+    <div class="mx-auto max-w-3xl px-4 sm:px-8 py-8 text-center text-sm opacity-75"><p>&copy; Hongyi (Ethan) Hu</p></div>
+    <script src="../subpage.js"></script>
+    <script src="../scan-to-sim.js"></script>
+</body>
+</html>

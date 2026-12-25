@@ -1,0 +1,202 @@
+/* Projected LiDAR feature neighbors */
+#neighbors {
+    max-width: 1000px;
+    margin: 1rem auto;
+    font-size: 0.94rem;
+    line-height: 1.55;
+    container-type: inline-size;
+}
+#neighbors .nb-pickers:not([hidden]),
+#neighbors .nb-select,
+#neighbors .nb-options,
+#neighbors .nb-options label,
+#neighbors .nb-label {
+    display: flex;
+    align-items: center;
+}
+#neighbors .nb-pickers {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.65rem;
+    margin: 0.95rem 0;
+}
+#neighbors .nb-select,
+#neighbors .nb-options {
+    gap: 0.55rem;
+    font-size: 0.88rem;
+    font-weight: 550;
+}
+#neighbors .nb-select select,
+#neighbors .nb-options label {
+    color: var(--color-accent-2);
+    background: var(--color-global-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 0.42rem;
+    min-height: 2.7rem;
+    padding: 0.4rem 0.67rem;
+    font: inherit;
+    cursor: pointer;
+}
+#neighbors .nb-options input,
+#neighbors .nb-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+}
+#neighbors .nb-options label { gap: 0.45rem; line-height: 1.25; }
+#neighbors .nb-options b { color: var(--color-accent); font-family: var(--mono); }
+#neighbors .nb-options input:checked + label {
+    border-color: var(--color-accent);
+    background: var(--color-card-bg);
+}
+#neighbors .nb-options input:focus-visible + label {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+}
+#neighbors .nb-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem 1rem;
+}
+#neighbors .nb-label {
+    justify-content: space-between;
+    gap: 0.25rem;
+    flex-wrap: wrap;
+    padding-bottom: 0.32rem;
+    font-size: 0.9rem;
+}
+#neighbors .nb-label span {
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.82rem;
+}
+#neighbors .nb-label b { color: var(--color-accent); font: 650 0.91rem/1.2 var(--mono); }
+#neighbors .nb-camera,
+#neighbors .nb-panel {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border: 0;
+    border-radius: 0.46rem;
+    margin: 0;
+    background: #16181a;
+    aspect-ratio: 523 / 277;
+}
+#neighbors .nb-camera img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border: 0;
+    object-fit: fill;
+}
+#neighbors .nb-panel { display: block; height: auto; object-fit: cover; }
+#neighbors .nb-utonia { object-position: right center; }
+#neighbors .nb-vino { object-position: center; }
+#neighbors .nb-volt { object-position: left center; }
+#neighbors .nb-camera label {
+    position: absolute;
+    width: 2.75rem;
+    height: 2.75rem;
+    transform: translate(-50%,-50%);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    color: white;
+    font: 650 0.85rem/1 var(--mono);
+    isolation: isolate;
+}
+#neighbors .nb-camera label::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    border: 2px solid white;
+    background: #15212cdb;
+    box-shadow: 0 0 0 2px #132332bd;
+}
+#neighbors .nb-camera label.nb-active { color: #171c20; }
+#neighbors .nb-camera label.nb-active::before { background: #ffc450; }
+#neighbors .nb-camera label:hover::before { outline: 2px solid white; outline-offset: 3px; }
+#neighbors .nb-reading {
+    border-left: 3px solid var(--color-accent);
+    margin: 1rem 0 0.7rem;
+    padding-left: 0.85rem;
+}
+#neighbors .nb-reading strong { margin-right: 0.55rem; }
+#neighbors figcaption,
+#neighbors .nb-method { color: var(--color-muted); font-size: 0.86rem; }
+#neighbors .nb-method { margin-top: 0.6rem; }
+#neighbors .nb-method summary { cursor: pointer; color: var(--color-accent); font-weight: 550; }
+#neighbors .nb-method p { margin-top: 0.4rem; }
+@container (max-width: 36rem) {
+    #neighbors .nb-grid { grid-template-columns: minmax(0, 1fr); }
+    #neighbors .nb-select,
+    #neighbors .nb-options { width: 100%; }
+    #neighbors .nb-select select,
+    #neighbors .nb-options label { flex: 1; min-width: 0; }
+    #neighbors .nb-options label { padding-inline: 0.5rem; }
+}
+
+#neighbors #nb-question { font-size: 1rem; line-height: 1.6; max-width: 46rem; margin-inline: auto; }
+#cloud-toolbar:not([hidden]) { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .7rem; justify-content: space-between; margin-bottom: .8rem; }
+#cloud-key { color: var(--color-muted); font-size: .87rem; }
+#neighbors .match-strip { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; margin-top: 1rem; }
+.cloud-window { position: relative; background: #0d1725; border-radius: .46rem; overflow: hidden; }
+#cloud { width: 100%; aspect-ratio: 523 / 277; display: block; touch-action: none; cursor: grab; }
+#cloud:active { cursor: grabbing; }
+#cloud:focus-visible { outline: 2px solid #8afadc; outline-offset: -3px; }
+.orbit-controls {
+    display: flex;
+    justify-content: flex-end;
+    gap: .23rem;
+    padding: .3rem .5rem;
+    border-top: 1px solid #243447;
+}
+.orbit-controls button {
+    min-width: 2rem;
+    min-height: 2rem;
+    border-radius: .35rem;
+    border: 1px solid #b8d9f047;
+    background: #121f30d9;
+    font: 550 .76rem/1.35 system-ui, sans-serif;
+    color: #f5f9ff;
+    padding: .25rem .46rem;
+}
+.orbit-controls button:is(:hover,:focus-visible) { background: #3d5775; }
+#neighbors button:is(#zoom-in,#zoom-out) { font-size: 1rem; }
+#cloud-hint { position: absolute; bottom: .85rem; left: .65rem; color: #c3d2e2; font: .71rem var(--mono); pointer-events: none; }
+@container (max-width: 49rem) {
+    #neighbors .match-strip .nb-label { display: grid; gap: .05rem; }
+    #neighbors .match-strip { gap: .52rem; }
+    #neighbors .match-strip .nb-label span { font-size: .76rem; }
+}
+@container (max-width: 36rem) {
+    #neighbors #cloud-mode { display: flex; width: 100%; }
+    #neighbors #cloud-mode button { flex: 1; padding: .4rem .2rem; font-size: .78rem; white-space: nowrap; }
+    #neighbors #cloud-mode button:first-child { flex: 1.45; }
+    #neighbors .match-strip { gap: .4rem; }
+    #neighbors .match-strip .nb-label { font-size: .75rem; }
+    #neighbors .match-strip .nb-label b { font-size: .74rem; }
+    #neighbors .match-strip .nb-label span { font-size: .69rem; }
+    #neighbors .nb-grid { gap: .55rem; }
+    #cloud { aspect-ratio: 1.4; }
+    #cloud-hint { font-size: .66rem; }
+}
+@container (max-width: 21rem) {
+    #neighbors .match-strip .nb-label span { font-size: .635rem; }
+    #neighbors .match-strip .nb-label b { font-size: .66rem; }
+}
+
+@container (min-width: 36.05rem) {
+    #neighbors .nb-grid > :first-child { display: grid; grid-template-rows: auto 1fr; }
+    #neighbors .nb-camera { align-self: center; }
+}
+@container (max-width: 42rem) {
+    #cloud-hint { display: none; }
+    .orbit-controls { justify-content: center; }
+}

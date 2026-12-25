@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multimodal Perception and Planning for Off-Road Autonomy · Hongyi Hu</title>
+    <meta name="description" content="Compare offline robot paths, replay camera and LiDAR predictions in sun glare, and inspect what changes between two map resolutions.">
+    <link rel="icon" type="image/x-icon" href="../assets/favicon.ico">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../airlab.css">
+    <link rel="stylesheet" href="../neighbors.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>(function(){try{var s=localStorage.getItem('theme');document.documentElement.dataset.theme=s==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}})();</script>
+</head>
+<body class="subpage-body airlab">
+    <header class="subpage-header">
+        <div class="subpage-header-inner mx-auto max-w-3xl px-4 sm:px-8"><a href="../index.html#research"
+                class="back-link">&larr; Back to research</a><button id="theme-toggle"
+                class="flex h-7 w-7 items-center justify-center rounded-md p-1" aria-label="Switch theme"><svg
+                    class="sun-icon h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd"
+                        d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"
+                        clip-rule="evenodd"></path>
+                </svg><svg class="moon-icon h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+                </svg></button></div>
+    </header>
+
+    <main class="mx-auto max-w-3xl px-4 sm:px-8 prose">
+        <div class="subpage-meta">
+            <span>Carnegie Mellon · AirLab · RISS</span>
+            <span>June 2026 – present</span>
+        </div>
+        <h1 class="subpage-title">Multimodal Perception and Planning for Off-Road Autonomy</h1>
+        <p class="lead">Would a robot take the same turn if it could see both the texture of the trail and the shape of the ground? I built two ways to combine camera and LiDAR features in TravSUITE and tested how they changed the paths its planner chose.</p>
+        <nav class="contents" aria-label="In this project">
+            <a href="#fusion">Compare paths</a><a href="#architecture">Track A &amp; B</a><a href="#results">Results</a><a href="#replay">Sun glare</a><a href="#encoders">3D LiDAR</a><a href="#planning">Map resolution</a>
+        </nav>
+
+        <figure id="fusion" aria-label="Compare the planner’s paths across three models">
+            <div id="field" class="instrument" hidden>
+                <div class="control-line">
+                    <div id="scenes" class="switches" role="group" aria-label="Driving scene">
+                        <button type="button" aria-pressed="true">Sunlit bend</button>
+                        <button type="button" aria-pressed="false">Grassy trail</button>
+                        <button type="button" aria-pressed="false">Wide detour</button>
+                        <button type="button" aria-pressed="false">Close match</button>
+                    </div>
+                    <label class="run-label">Plans <select id="run"><option value="-1">All runs</option><option value="0">Run 1</option><option value="1">Run 2</option><option value="2">Run 3</option></select></label>
+                </div>
+                <div class="path-pair">
+                    <div class="frame-view">
+                        <img id="camera" src="../assets/airlab/sep-875.jpg" width="1024" height="544" alt="A wooded trail emerging from deep shadow into sunlight.">
+                        <span id="frame-readout"></span>
+                    </div>
+                    <div class="path-view">
+                        <svg id="routes" aria-hidden="true"></svg>
+                        <div class="ref-key">Recorded path</div>
+                        <span id="scale-bar">10 m</span>
+                    </div>
+                </div>
+                <div class="plan-time">
+                    <button type="button" id="play-path"><span aria-hidden="true"></span><b>Play plans</b></button>
+                    <input id="path-time" type="range" min="0" max="75" value="75" step="1" aria-label="Simulated time into the plan">
+                    <output id="seconds" for="path-time">7.5 / 7.5 s</output>
+                </div>
+                <div id="map-row"></div>
+                <div class="map-key">
+                    <span id="path-summary">Mean path error · Lower is closer</span>
+                    <span>Low cost <i class="cost-scale"></i> High cost</span>
+                </div>
+            </div>
+            <div id="path-fallback"><img src="../assets/airlab/paths.svg" alt="At the sunlit bend, Track B follows the recorded bend while the other two models cut across it."><p>At this bend, path error was 4.575 m for RADIO, 5.576 m with extra supervision, and 0.774 m for Track B fusion.</p></div>
+            <figcaption id="scene-info" aria-live="polite"></figcaption>
+        </figure>
+
+        <section class="subpage-section" aria-labelledby="fusion-question">
+            <h2 id="fusion-question">When does fusion change the path?</h2>
+            <p>All three models use RADIO camera features, LiDAR height bounds and a mask of observed cells. For the second model, I added Utonia’s LiDAR features as training targets. <strong>Track B</strong> also reads those features when it plans. The maps show where each model predicts that driving will be costly.</p>
+            <p>Across <strong>183 timestamps from two drives</strong>, Track B had the lowest mean error. It beat the baseline at only <strong>88 of 183</strong> timestamps. A few large differences, like the sunlit bend, matter more to the mean than to the median.</p>
+            <figure id="path-results" class="results-block" hidden>
+                <div class="control-line">
+                    <h3>Path error across both drives</h3>
+                    <div class="switches" id="summary-choice" role="group" aria-label="Summary statistic">
+                        <button aria-pressed="true">Mean</button><button aria-pressed="false">Median</button><button aria-pressed="false">Wins</button>
+                    </div>
+                </div>
+                <div id="score-bars"></div>
+                <figcaption id="score-note"></figcaption>
+            </figure>
+            <details class="method">
+                <summary>How the paths and maps were compared</summary>
+                <p>I ran the same sampling-based planner (MPPI) on three learned cost maps at each timestamp. The circle marks the start and the square marks the goal. Each color traces three simulated plans, sampled every 0.1 s for 7.5 s. The dashed line follows the recorded autonomous vehicle for 50 m. The camera images precede the map timestamps by 17–84 ms.</p>
+                <p>Path error is the modified Hausdorff distance (MHD). For each point on one path, I measured the distance to the nearest point on the other path. I repeated this in both directions and used the larger of the two mean distances. Each scene score averages three planner runs. The animation advances the simulated plans against a fixed reference and map.</p>
+                <p>The maps use a common color scale clipped to the pooled 2nd and 98th percentiles. The planner used the original costs and kept the full vehicle footprint inside a separate 50 m radius around the vehicle, within the map. I excluded reference windows overlapping the period from three seconds before detected reversing until sustained forward travel resumed.</p>
+                <p>August contributed 53 timestamps and September 130. I selected three scenes where different models came closest and a fourth near the three medians. The results measure offline path agreement. They leave open how the robot would drive in the field.</p>
+            </details>
+        </section>
+
+        <section class="subpage-section" id="architecture">
+            <h2>Where should the sensors meet?</h2>
+            <p>I implemented two fusion networks. Track A combines two overhead maps. Track B keeps the 3D measurements separate long enough to use the height and position of nearby observations.</p>
+            <figure id="architecture-figure" class="results-block">
+                <div class="switches" id="track-choice" role="group" aria-label="Fusion architecture">
+                    <button aria-pressed="false">Track A · Late fusion</button>
+                    <button aria-pressed="true">Track B · Early fusion</button>
+                </div>
+                <div class="diagram">
+                    <svg role="img" aria-labelledby="arch-title arch-detail" viewBox="0 0 920 320">
+                        <title id="arch-title">Track B · Early fusion schematic</title>
+                        <desc id="arch-detail">Camera and LiDAR features each pass through voxel attention. A router combines the two streams for a shared U-Net that predicts a cost map.</desc>
+                        <defs>
+                            <pattern id="arch-grid" width="18" height="18" patternUnits="userSpaceOnUse">
+                                <circle cx="1" cy="1" r=".86" fill="#879ab7" opacity=".24"/>
+                            </pattern>
+                            <linearGradient id="arch-sky" x2="0" y2="1">
+                                <stop stop-color="#703f58"/><stop offset="1" stop-color="#ffb68c"/>
+                            </linearGradient>
+                            <linearGradient id="arch-mix">
+                                <stop stop-color="#ff9978"/><stop offset="1" stop-color="#56e0d2"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="100%" height="100%" fill="url(#arch-grid)"/>
+                        <g id="arch-flow"></g>
+                    </svg>
+                </div>
+                <figcaption id="track-explanation" aria-live="polite">Each map cell queries nearby 3D voxels from each sensor. A learned router uses those summaries and the available observations to weight each source.</figcaption>
+                <details>
+                    <summary>Compare both designs under matched training targets</summary>
+                    <p>In a separate 1,802-frame offline evaluation, changing the training targets changed which design came closest to the recorded path. The rows compare the color-conditioned versions of Tracks A and B under each set of targets.</p>
+                    <table><caption>Mean path error (m) · lower is closer</caption>
+                        <thead><tr><th scope="col">Training targets</th><th scope="col">RADIO input</th><th scope="col">Track A</th><th scope="col">Track B</th></tr></thead>
+                        <tbody><tr><th scope="row">RADIO</th><td>1.407</td><td>1.373</td><td>1.486</td></tr>
+                        <tr><th scope="row">RADIO + Utonia</th><td>1.295</td><td>1.378</td><td>1.299</td></tr></tbody>
+                    </table>
+                    <p>Removing RGB from the Utonia branch lowered Track B’s error to 1.236 m with both targets. The replay above uses the color-conditioned version on a different set of drives.</p>
+                </details>
+            </figure>
+        </section>
+
+        <section class="subpage-section" id="results">
+            <h2>Can LiDAR teach a model during training?</h2>
+            <p>In a separate experiment, I kept the inference inputs fixed at RADIO features and basic geometry. The model learned to predict extra LiDAR features from one of two encoders, Utonia or VolT. Each had its own RADIO baseline.</p>
+            <figure class="results-block" id="teachers">
+                <div class="control-line">
+                    <h3>45 drives · 0.4 m grid</h3>
+                    <div class="switches" id="teacher-choice" role="group" aria-label="Navigation metric">
+                        <button aria-pressed="true">Path error</button><button aria-pressed="false">Trajectory NLL</button>
+                    </div>
+                </div>
+                <p id="teacher-note">Utonia reduced mean path error by 19.1 cm and VolT by 4.5 cm relative to their respective controls.</p>
+                <div id="drive-chart" hidden>
+                    <div id="drive-key"><span>Utonia closer</span><span>VolT closer</span></div>
+                    <div id="drive-bars" role="group" aria-label="Difference between checkpoints by drive"></div>
+                    <div id="drive-readout" aria-live="polite"></div>
+                </div>
+                <figcaption id="teacher-caption"></figcaption>
+                <details>
+                    <summary>Controls, spatial split and uncertainty</summary>
+                    <p>The chart compares two trained checkpoints directly. The changes above it use each checkpoint’s own control. Utonia used the historical RADIO baseline and VolT used a retrained baseline. The difference in path-error reductions was 14.6 cm, with a paired 95% interval of 5.9–24.7 cm from 10,000 whole-drive bootstrap samples.</p>
+                    <p>Training and evaluation regions were separated spatially, so drive IDs can overlap. The 1,031 paired navigation frames used the same 50 m reference, footprint and reverse exclusions as above. Only 976 had the coverage needed to score the recorded trajectory’s likelihood. Each version had one trained checkpoint. The 95% interval for VolT’s change in path error ran from a 12.8 cm improvement to a 3.2 cm increase.</p>
+                </details>
+            </figure>
+        </section>
+
+        <section class="subpage-section" id="perception">
+            <h2>What happens when the sun washes out the trail?</h2>
+            <p>I integrated Utonia into TartanDriver to encode two consecutive LiDAR scans. Here, SALON predicts terrain cost from either RADIO camera features or Utonia LiDAR features on the same figure-eight drive. The maps cover different cells, and the drive has no ground-truth cost map.</p>
+        <figure id="replay">
+            <div class="replay-deck">
+                <div class="replay-views">
+                    <div class="road-view">
+                        <div class="view-label">Forward camera <span>RGB</span></div>
+                        <div class="road-window">
+                            <video id="drive" width="1320" height="340" muted playsinline preload="none"
+                                aria-label="Drive through sun glare with camera and LiDAR terrain-cost predictions"
+                                aria-describedby="replay-description" poster="../assets/airlab/airlab-glare.jpg"
+                                src="../assets/airlab/airlab-glare.mp4"></video>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="view-label">Camera <span>RADIO</span></div>
+                        <canvas width="340" height="340" aria-label="Predicted terrain cost from camera features"></canvas>
+                    </div>
+                    <div>
+                        <div class="view-label">LiDAR <span>Utonia</span></div>
+                        <canvas width="340" height="340" aria-label="Predicted terrain cost from two LiDAR scans"></canvas>
+                    </div>
+                </div>
+                <div class="transport" hidden>
+                    <button type="button" id="play-drive" aria-label="Play replay">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path class="play" d="M6 3v18l15-9z"/><path class="pause" d="M5 4h5v16H5zM14 4h5v16h-5z"/>
+                        </svg>
+                    </button>
+                    <input type="range" min="0" max="72.6" step="0.1" value="56.8" id="seek-drive" aria-label="Replay position in seconds">
+                    <span class="clock" aria-hidden="true"><span id="elapsed">0:56</span> / 1:12.6</span>
+                    <button type="button" id="expand-drive" aria-label="Enter fullscreen" hidden>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="map-key">
+                    <span><i class="heading"></i> Vehicle heading</span>
+                    <span><i class="missing"></i> No estimate</span>
+                    <span>Lower cost <i class="cost-scale"></i> Higher cost</span>
+                </div>
+            </div>
+
+            <figcaption id="replay-description">The replay opens at 56.8 s in a 72.6-second interval selected for a large contrast in feature stability. The camera and cost maps share a clock. Brighter colors mean higher predicted cost. <a href="../assets/airlab/airlab-glare.mp4">Full clip</a> · <a href="../assets/airlab-glare-replay.mp4">20-second bend replay</a></figcaption>
+        </figure>
+        <figure class="results-block" id="patches" hidden>
+            <div class="patch-grid">
+                <div>
+                    <div id="mosaic">
+                        <img src="../assets/airlab/airlab-patches.png" alt="Overhead color mosaic of the figure-eight drive. The selected patch is circled." width="450" height="300" loading="lazy">
+                        <svg viewBox="0 0 450 300" aria-hidden="true"></svg>
+                    </div>
+                    <div class="map-sub">Full-drive mosaic · 180 × 120 m</div>
+                </div>
+                <div class="patch-tools">
+                    <div class="control-line">
+                        <label>Patch <select id="patch-select" aria-label="Terrain patch"></select></label>
+                        <button id="jump-bend" type="button">Glare at 0:56.8</button>
+                    </div>
+                    <div id="distance-readout"></div>
+                    <input id="distance" type="range" aria-label="Measured distance to the patch" min="0" max="7" value="3">
+                    <div class="range-ends"><span></span><span></span></div>
+                    <table>
+                        <thead><tr><th scope="col">Change</th><th scope="col" class="radio">RADIO</th><th scope="col" class="utonia">Utonia</th></tr></thead>
+                        <tbody><tr><th scope="row">Feature direction</th><td></td><td></td></tr>
+                            <tr><th scope="row">Predicted cost</th><td></td><td></td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+            <figcaption>Choose a patch and drag from far to near to pause on a measured frame. Each reading compares that patch with its own close view within 5 m. I measured feature direction with cosine distance and cost with absolute change. Smaller values mean greater stability. The clip contains 150 paired readings from 22 patches. Timing alone cannot isolate the effect of glare.</figcaption>
+        </figure>
+        </section>
+
+        <section class="subpage-section" id="stability">
+            <h2>Did the same ground look different up close?</h2>
+            <p>I tracked <strong>172 patches of ground</strong> across the full figure-eight drive. For each patch, I compared each model’s distant observations with its own view from within 5 m. Less change means greater consistency.</p>
+            <figure id="airlab-chart" hidden>
+                <div class="chart-legend">
+                    <span class="radio">Camera · RADIO</span>
+                    <span class="utonia">LiDAR · Utonia</span>
+                </div>
+                <div id="plots">
+                    <div class="plot">
+                        <h3>Terrain features</h3>
+                        <p>Change in the model’s representation</p>
+                        <svg aria-hidden="true"></svg>
+                        <p class="finding">LiDAR features changed less in all seven distance bands.</p>
+                    </div>
+                    <div class="plot">
+                        <h3>Predicted cost</h3>
+                        <p>Change in estimated driving difficulty</p>
+                        <svg aria-hidden="true"></svg>
+                        <p class="finding">Neither model had a clear advantage in cost stability.</p>
+                    </div>
+                </div>
+                <figcaption>Each point is the median across patches in a 5 m band. Shading shows 95% bootstrap confidence intervals. The plots use different units.</figcaption>
+                <details id="measurements">
+                    <summary>Inspect the measurements and paired differences</summary>
+                    <p>For each patch, I subtracted camera drift from LiDAR drift. A negative difference favors LiDAR. Intervals that include zero leave the direction of the difference uncertain.</p>
+                    <label for="measure">Measure</label>
+                    <select id="measure">
+                        <option value="1">Feature drift</option>
+                        <option value="0">Feature direction</option>
+                        <option value="2">Predicted cost</option>
+                    </select>
+                    <p id="definition"></p>
+                    <table>
+                        <thead><tr><th scope="col">Distance</th><th scope="col">Camera</th><th scope="col">LiDAR</th><th scope="col">Paired difference [95% CI]</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                    <p>Each column reports its own median. I calculated the paired intervals using 10,000 bootstrap resamples. <a href="../assets/cmu-riss-2026-paper.pdf#page=6">See Figure 7 in the paper.</a></p>
+                </details>
+            </figure>
+            <noscript><p>LiDAR features changed less at every distance. I found no clear difference in cost stability. <a href="../assets/cmu-riss-2026-paper.pdf#page=6">See the measurements in Figure 7.</a></p></noscript>
+
+        </section>
+
+        <section class="subpage-section" id="encoders">
+            <h2>Which parts of the trail look alike to a LiDAR model?</h2>
+            <figure id="neighbors" aria-labelledby="nb-question">
+                <p id="nb-question">Pick A or B in the camera image, then rotate the scan. The white ring marks the same LiDAR return in each view. Gold highlights the 10% of visible points with the most similar features, including ties.</p>
+                <div class="nb-pickers" hidden>
+                    <label class="nb-select">Scene
+                        <select id="nb-scene">
+                            <option value="030">Dirt track</option>
+                            <option value="075">Road bend</option>
+                            <option value="120">Gravel road</option>
+                            <option value="186">Woodland path</option>
+                        </select>
+                    </label>
+                    <div class="nb-options" role="radiogroup" aria-label="LiDAR query point">
+                        <input type="radio" name="nb-query" id="nb-a" value="a" checked>
+                        <label for="nb-a"><b>A</b><span>Dirt track</span></label>
+                        <input type="radio" name="nb-query" id="nb-b" value="b">
+                        <label for="nb-b"><b>B</b><span>Grassy slope</span></label>
+                    </div>
+                </div>
+                <div id="cloud-toolbar" hidden>
+                    <div class="switches" id="cloud-mode" role="group" aria-label="3D point colors">
+                        <button type="button" aria-pressed="false">Camera RGB</button>
+                        <button type="button" aria-pressed="true">Utonia</button>
+                        <button type="button" aria-pressed="false">VINO</button>
+                        <button type="button" aria-pressed="false">VolT</button>
+                    </div>
+                    <span id="cloud-key">Gold · Utonia matches</span>
+                </div>
+                <div class="nb-grid">
+                    <div>
+                        <div class="nb-label"><strong>Camera</strong><span id="nb-visible">10,433 visible points</span></div>
+                        <div class="nb-camera">
+                            <img src="../assets/airlab/neighbors/030.webp" alt="Dirt track curving between banks of grass." width="1024" height="544" loading="lazy">
+                            <label for="nb-a" aria-hidden="true" style="left:33.545%;top:65.349%" class="nb-active">A</label>
+                            <label for="nb-b" aria-hidden="true" style="left:62.646%;top:39.982%">B</label>
+                        </div>
+                    </div>
+                    <div id="lidar-viewport">
+                        <div class="nb-label"><strong>3D scan</strong><span id="cloud-count"></span></div>
+                        <div class="cloud-window">
+                            <canvas id="cloud" aria-label="Camera-visible LiDAR returns. Drag or use arrow keys to orbit. Use plus and minus to zoom and Home to reset." tabindex="0"></canvas>
+                            <div class="orbit-controls">
+                                <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+                                <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+                                <button type="button" id="overhead">Top view</button>
+                                <button type="button" id="reset-cloud">Reset</button>
+                            </div>
+                            <span id="cloud-hint">Drag to rotate</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="match-strip">
+                    <div>
+                        <div class="nb-label"><strong>Utonia</strong><span>Reference set</span></div>
+                        <img class="nb-panel nb-utonia" src="../assets/airlab/neighbors/030-a.webp" alt="Utonia’s nearest feature matches for the dirt track." width="523" height="277" loading="lazy">
+                    </div>
+                    <div>
+                        <div class="nb-label"><strong>VINO stage 2</strong><span><b id="nb-vino">74.7%</b> overlap</span></div>
+                        <img class="nb-panel nb-vino" src="../assets/airlab/neighbors/030-a.webp" alt="VINO stage 2’s nearest feature matches for the dirt track." width="523" height="277" loading="lazy">
+                    </div>
+                    <div>
+                        <div class="nb-label"><strong>VolT-S</strong><span><b id="nb-volt">22.5%</b> overlap</span></div>
+                        <img class="nb-panel nb-volt" src="../assets/airlab/neighbors/030-a.webp" alt="VolT-S’s nearest feature matches for the dirt track." width="523" height="277" loading="lazy">
+                    </div>
+                </div>
+                <div class="nb-reading" role="status" aria-atomic="true">
+                    <strong>Dirt track</strong><span>VINO and Utonia follow the sweep of the track. VolT-S also selects many points high on the grassy slope.</span>
+                </div>
+                <figcaption>Overlap with Utonia is the number of returns both encoders select divided by the number either selects. Across eight handpicked points, mean overlap was <strong>53.6% for VINO stage 2</strong> and <strong>19.5% for VolT-S</strong>. This measures encoder agreement. Driving performance needs a separate test.</figcaption>
+                <details class="nb-method">
+                    <summary>How I compared the points</summary>
+                    <p>The 3D view includes only returns visible to the camera, so turning the scan reveals gaps. Coordinates are local to the vehicle. The floor grid has 5 m spacing. Camera RGB projects each return into the matching image and samples its color. I ranked the visible LiDAR returns by cosine similarity to the selected point using each encoder’s full feature vector. Utonia used 3D coordinates. VINO and VolT-S also used recorded laser intensity, and VINO used estimated surface normals. The camera only provides context. The encoders differ in preprocessing and spatial resolution.</p>
+                </details>
+            </figure>
+        </section>
+
+        <section id="compute" class="subpage-section">
+            <h2>How much detail can the encoder afford?</h2>
+            <p>On a 993-frame recording, I varied the size of the 3D cells inside Utonia. Larger cells processed faster but changed the features in the overhead map. I chose 2.5 cm for the balance between speed and similarity to the 1 cm reference.</p>
+            <figure class="results-block" id="compute-figure">
+                <div id="voxel-choice" class="switches" role="group" aria-label="Internal voxel width">
+                    <button aria-pressed="false">1 cm</button><button aria-pressed="false">2 cm</button><button aria-pressed="true">2.5 cm</button><button aria-pressed="false">3 cm</button><button aria-pressed="false">4 cm</button>
+                </div>
+                <div id="compute-bars" aria-live="polite"></div>
+                <figcaption>Offline throughput increased from 2.80 to 5.13 frames/s at 2.5 cm. Cosine similarity compares overhead features with the 1 cm run. A value of 1 means the feature directions match. <a href="../assets/cmu-riss-2026-paper.pdf">RISS paper, Table I</a></figcaption>
+            </figure>
+        </section>
+
+        <section class="subpage-section" id="planning">
+            <h2>Does a finer map change the planned path?</h2>
+            <p>I trained a Track B model with RADIO and VolT features to predict both driving cost and speed at two resolutions. Both predictions start with the same 0.4 m input grid. The finer output uses an upsampled representation.</p>
+            <figure id="resolution" class="instrument" hidden>
+                <div class="control-line">
+                    <div class="switches" id="terrain" role="group" aria-label="Terrain">
+                        <button aria-pressed="true">Snow tracks</button><button aria-pressed="false">Rocky bend</button>
+                    </div>
+                    <div class="switches" id="quantity" role="group" aria-label="Prediction">
+                        <button aria-pressed="true">Cost</button><button aria-pressed="false">Speed</button>
+                    </div>
+                </div>
+                <div class="resolution-grid">
+                    <div class="map-context">
+                        <div><div class="view-label">Forward camera <span id="resolution-frame"></span></div>
+                            <img id="road-image" width="752" height="399" alt="" loading="lazy">
+                        </div>
+                        <div><div class="view-label">100 m overview <span id="overview-scale"></span></div>
+                            <div class="overview-pair"><img id="full-map" width="399" height="399" alt="Full prediction with dashed recorded path and outlined detail area" loading="lazy">
+                            <img id="difference" width="399" height="399" alt="Fine minus coarse output, blue for lower and red for higher" loading="lazy"></div>
+                            <div class="overview-pair map-sub"><span id="overview-title">Fine grid</span><span>Difference</span></div>
+                        </div>
+                    </div>
+                    <div class="inspection">
+                        <div class="view-label"><span id="map-detail">12 m detail</span><span class="map-legend"><span id="map-min"></span><i></i><span id="map-max"></span></span></div>
+                        <div class="wipe">
+                            <img id="coarse" width="399" height="399" alt="Coarse prediction, 40 cm per cell" loading="lazy">
+                            <img id="fine" width="399" height="399" alt="Fine prediction, 20 cm per cell" loading="lazy">
+                            <span id="divider" aria-hidden="true"></span>
+                            <input type="range" id="reveal" aria-label="Reveal fine grid from the left" min="0" max="100" value="50">
+                        </div>
+                        <div class="split-legend"><span>0.2 m · fine</span><span>0.4 m · coarse</span></div>
+                    </div>
+                </div>
+                <div class="map-key"><span id="detail-score"></span><button id="show-diff" aria-pressed="false">Show difference</button></div>
+            </figure>
+            <p id="map-help">Drag the divider to compare predictions. White dashes trace the recorded path. The cyan box marks the 12 m detail view. Red in the difference map means the fine grid predicted a higher value, blue a lower one.</p>
+            <details class="method">
+                <summary>What the resolution comparison measures</summary>
+                <p>In the cost view, the divider moves across the same 12 × 12 m patch, with 60 × 60 fine cells or 30 × 30 coarse cells. Speed uses the full 100 × 100 m map. For each coarse cell, the difference is the average of four fine predictions minus the coarse prediction. The color scale measures disagreement between outputs. The full grid includes extrapolated predictions.</p>
+                <p>I used the original map panels and camera frames from the evaluation. The camera leads the snow map by 12 ms and the rocky map by 63 ms. The two output heads share a backbone, with separate learned weights for each prediction.</p>
+            </details>
+            <p>Across 1,031 matched frames from 45 drives, the finer output had <strong>1.895 m</strong> mean path error and the coarser output had <strong>1.870 m</strong>. The finer output gave slightly more probability to the recorded speed bin, 12.58% versus 12.53%.</p>
+            <p>A smaller pilot asked a different question. I varied the <em>input</em> detail by comparing native 0.2 m VolT features with repeated 0.4 m features. Over 30 windows in three held-out drives, the fine output’s error fell from 1.36 m to 1.09 m with native inputs. One drive accounted for most of that difference.</p>
+        </section>
+        <section class="subpage-section" id="next">
+            <h2>How will the ride feel?</h2>
+            <p>Two paths can follow the same trail and still give a very different ride. I’m now studying whether terrain features and speed can predict vibration and suspension motion. An eight-window pilot checked the data and training code. Predictive performance on new drives is still open.</p>
+        </section>
+        <section class="subpage-section" id="paper">
+            <h2>Summer paper and poster</h2>
+            <p><strong>Geometric-Semantic Encoding for Off-Road Autonomy<br>Evaluating Utonia Features for Traversability Estimation</strong><br>Hongyi Hu, Matthew Sivaprakasam, Wenshan Wang, and Sebastian Scherer</p>
+            <p>The RISS paper covers the initial Utonia integration, runtime tests and feature stability study. The learned fusion models, planning comparisons and VolT experiments are follow-up work.</p>
+            <div class="subpage-links">
+                <a class="subpage-link-btn" href="../assets/cmu-riss-2026-paper.pdf">RISS paper (PDF)</a>
+                <a class="subpage-link-btn" href="../assets/cmu-riss-2026-poster.pdf">Poster (PDF)</a>
+            </div>
+        </section>
+    </main>
+    <div class="mx-auto max-w-3xl px-4 sm:px-8 py-8 text-center text-sm opacity-75"><p>&copy; Hongyi (Ethan) Hu</p></div>
+    <script src="../subpage.js"></script>
+    <script src="../airlab-planning.js"></script>
+    <script src="../airlab.js"></script>
+    <script src="../neighbors.js"></script>
+</body>
+</html>
